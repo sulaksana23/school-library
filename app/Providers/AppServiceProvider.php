@@ -22,7 +22,12 @@ class AppServiceProvider extends ServiceProvider
             return;
         }
 
-        if (! $this->app->isLocal() || ! Schema::hasTable('users')) {
+        if (! $this->app->isLocal()) {
+            return;
+        }
+
+        // Commands such as key:generate and migrate must work before the database is ready.
+        if (! rescue(fn () => Schema::hasTable('users'), false, report: false)) {
             return;
         }
 
