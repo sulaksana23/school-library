@@ -1,0 +1,34 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        name: Tests
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+              with:
+                  php-version: '8.2'
+                  extensions: pdo_sqlite, mbstring, gd
+                  coverage: none
+
+            - name: Install dependencies
+              run: composer install --no-interaction --no-progress --prefer-dist
+
+            - name: Prepare the environment
+              run: cp .env.example .env && php artisan key:generate
+
+            - name: Test
+              run: php artisan test
+
+            - name: Check for known vulnerabilities
+              run: composer audit --locked --no-dev
