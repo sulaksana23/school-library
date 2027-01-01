@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="mx-auto max-w-md py-4">
-    <h1 class="text-2xl">Daftar anggota</h1>
+    <h1 class="text-3xl">Daftar anggota</h1>
     <p class="mt-2 text-muted">Petugas perpustakaan akan memeriksa akun Anda sebelum bisa dipakai.</p>
     <form method="POST" action="{{ route('register.store') }}" class="panel mt-6 space-y-4 p-5">
         @csrf

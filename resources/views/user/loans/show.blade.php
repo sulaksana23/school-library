@@ -4,7 +4,7 @@
 <a href="{{ route('user.loans.index') }}" class="link">Semua pinjaman</a>
 <div class="mt-5 flex flex-wrap items-start justify-between gap-5">
     <div>
-        <h1 class="text-2xl">{{ $borrowing->transaction_code }}</h1>
+        <h1 class="text-3xl">{{ $borrowing->transaction_code }}</h1>
         <p class="mt-2 text-muted">Tunjukkan kode ini kepada petugas saat mengambil atau mengembalikan buku.</p>
         <div class="mt-4 flex flex-wrap items-center gap-3"><x-loan-status :loan="$borrowing" /><x-member-loan-actions :loan="$borrowing" /></div>
     </div>

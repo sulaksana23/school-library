@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DeskController as AdminDeskController;
 use App\Http\Controllers\Admin\LoanRequestController as AdminLoanRequestController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\User\BookController as UserBookController;
+use App\Http\Controllers\User\BookListController as UserBookListController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\LoanController as UserLoanController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
@@ -70,6 +72,9 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
 
         Route::post('/loan-requests/{borrowing}/pay-fine', [AdminLoanRequestController::class, 'payFine'])->name('loan_requests.pay_fine');
 
+        Route::get('/desk', [AdminDeskController::class, 'index'])->name('desk.index');
+        Route::post('/desk', [AdminDeskController::class, 'lend'])->name('desk.lend');
+
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
@@ -83,6 +88,12 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
 
         Route::get('/books', [UserBookController::class, 'index'])->name('books.index');
         Route::get('/books/{book}', [UserBookController::class, 'show'])->name('books.show');
+
+        Route::get('/saved', [UserBookListController::class, 'index'])->name('saved.index');
+        Route::post('/books/{book}/save', [UserBookListController::class, 'save'])->name('books.save');
+        Route::delete('/books/{book}/save', [UserBookListController::class, 'unsave'])->name('books.unsave');
+        Route::post('/books/{book}/wait', [UserBookListController::class, 'wait'])->name('books.wait');
+        Route::delete('/books/{book}/wait', [UserBookListController::class, 'leave'])->name('books.leave');
 
         Route::post('/books/{book}/review', [UserReviewController::class, 'store'])->name('books.review');
 

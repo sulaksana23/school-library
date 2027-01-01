@@ -11,7 +11,7 @@
                         <span class="min-w-0 truncate"><span class="font-medium">{{ $row['label'] }}</span>@if($row['note'] ?? null)<span class="ml-2 text-muted">{{ $row['note'] }}</span>@endif</span>
                         <span class="font-semibold tabular-nums">{{ $row['value'] }}</span>
                     </div>
-                    <div class="mt-1 h-2" aria-hidden="true"><div class="h-full rounded-r bg-stamp" style="width: {{ round($row['value'] / $rows->max('value') * 100, 2) }}%"></div></div>
+                    <div class="mt-1 h-2" aria-hidden="true"><div class="h-full rounded-r bg-chart" style="width: {{ round($row['value'] / $rows->max('value') * 100, 2) }}%"></div></div>
                 </li>
             @endforeach
         </ul>

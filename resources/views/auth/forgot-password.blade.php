@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="mx-auto max-w-md py-4">
-    <h1 class="text-2xl">Lupa kata sandi</h1>
+    <h1 class="text-3xl">Lupa kata sandi</h1>
     <p class="mt-2 text-muted">Tulis email akun Anda. Kami kirim tautan untuk membuat kata sandi baru.</p>
     <form method="POST" action="{{ route('password.email') }}" class="panel mt-5 space-y-4 p-5">
         @csrf

@@ -4,7 +4,7 @@
     @if($book->ratings->isNotEmpty())
         <p class="mt-1 text-muted">{{ number_format($book->ratings->avg('rating'), 1, ',') }} dari 5, dari {{ $book->ratings->count() }} ulasan</p>
     @endif
-    <ul class="mt-4 divide-y divide-line border-y border-line">
+    <ul class="panel mt-3 divide-y divide-line px-4">
         @forelse($book->ratings->sortByDesc('updated_at')->take(10) as $rating)
             <li class="py-4">
                 {{-- Nama depan saja, karena halaman ini bisa dibuka siapa pun. --}}

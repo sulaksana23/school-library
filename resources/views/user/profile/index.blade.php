@@ -5,11 +5,11 @@
     @if($user->photo)
         <img src="{{ asset('storage/'.$user->photo) }}" alt="Foto {{ $user->name }}" class="size-16 rounded-full object-cover">
     @else
-        <span aria-hidden="true" class="grid size-16 place-items-center rounded-full bg-ink font-display text-2xl font-bold text-white">{{ Str::upper(Str::substr($user->name, 0, 1)) }}</span>
+        <span aria-hidden="true" class="grid size-16 place-items-center rounded-full bg-brand font-display text-2xl font-bold text-white">{{ Str::upper(Str::substr($user->name, 0, 1)) }}</span>
     @endif
-    <div class="min-w-0"><h1 class="text-2xl">{{ $user->name }}</h1><p class="truncate text-muted">{{ $user->email }}</p></div>
+    <div class="min-w-0"><h1 class="text-3xl">{{ $user->name }}</h1><p class="truncate text-muted">{{ $user->email }}</p></div>
 </div>
-<form method="POST" action="{{ route('user.profile.update') }}" enctype="multipart/form-data" class="panel mt-8 max-w-3xl p-5">
+<form method="POST" action="{{ route('user.profile.update') }}" enctype="multipart/form-data" class="panel mt-5 max-w-3xl p-5">
     @csrf @method('PUT')
     <div class="grid gap-4 sm:grid-cols-2">
         <div><label class="label" for="name">Nama</label><input id="name" name="name" value="{{ old('name', $user->name) }}" class="field" required></div>

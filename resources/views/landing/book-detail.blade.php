@@ -2,8 +2,8 @@
 
 @section('content')
 <a href="{{ route('landing.books') }}" class="link">Semua buku</a>
-<div class="mt-6 grid gap-8 sm:grid-cols-[11rem_1fr]">
-    <x-book-cover :book="$book" class="max-w-40 sm:max-w-none" />
+<div class="mt-4 grid gap-6 sm:grid-cols-[14rem_1fr] sm:gap-10">
+    <x-book-cover :book="$book" class="max-w-44 sm:max-w-none" />
     <div>
         <x-book-facts :book="$book">
             @guest

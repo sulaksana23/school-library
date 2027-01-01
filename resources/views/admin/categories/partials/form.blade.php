@@ -7,6 +7,6 @@
     <textarea id="description" name="description" rows="3" class="field">{{ old('description', $category->description ?? '') }}</textarea>
 </div>
 <div class="flex items-center gap-2">
-    <input class="size-4 accent-stamp" type="checkbox" value="1" id="is_active" name="is_active" @checked((bool)old('is_active', $category->is_active ?? true))>
+    <input class="size-4 accent-brand" type="checkbox" value="1" id="is_active" name="is_active" @checked((bool)old('is_active', $category->is_active ?? true))>
     <label class="text-sm font-medium" for="is_active">Tampilkan kategori ini di katalog</label>
 </div>

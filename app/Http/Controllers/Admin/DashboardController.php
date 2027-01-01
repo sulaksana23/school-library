@@ -33,7 +33,7 @@ class DashboardController extends Controller
                 ->with(['user', 'details.book'])
                 ->withCount('details')
                 ->latest()
-                ->limit(8)
+                ->limit(6)
                 ->get(),
         ]);
     }

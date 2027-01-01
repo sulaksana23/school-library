@@ -1,4 +1,4 @@
-@props(['points', 'title', 'unit' => 'buku'])
+@props(['points', 'title', 'unit' => 'buku', 'height' => 'h-36'])
 @php
     $top = max(1, $points->max('value'));
     // Batas atas bulat supaya garis bantu menunjuk angka utuh.
@@ -13,17 +13,17 @@
         <p class="mt-3 text-sm text-muted">Tidak ada peminjaman pada periode ini.</p>
     @else
         <div class="mt-4 flex gap-2" aria-hidden="true">
-            <div class="relative h-36 w-7 shrink-0 text-right text-xs text-muted tabular-nums">
+            <div class="relative {{ $height }} w-7 shrink-0 text-right text-xs text-muted tabular-nums">
                 @foreach(range(0, $lines) as $line)<span class="absolute right-0 translate-y-1/2" style="bottom: {{ $line / $lines * 100 }}%">{{ $line * $step }}</span>@endforeach
             </div>
             <div class="min-w-0 flex-1">
-                <div class="relative h-36">
+                <div class="relative {{ $height }}">
                     @foreach(range(0, $lines) as $line)<span class="absolute inset-x-0 border-t {{ $line === 0 ? 'border-muted' : 'border-line' }}" style="bottom: {{ $line / $lines * 100 }}%"></span>@endforeach
                     <div class="absolute inset-0 flex">
                         @foreach($points as $point)
                             <div class="group relative flex h-full min-w-0 flex-1 items-end justify-center px-px hover:bg-ink/5">
-                                <div class="w-full max-w-6 rounded-t bg-stamp group-hover:bg-stamp-dark" style="height: {{ round($point['value'] / $max * 100, 2) }}%"></div>
-                                <div class="pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded bg-ink px-2 py-1 text-xs whitespace-nowrap text-white group-hover:block {{ $loop->index < $loop->count / 4 ? 'left-0' : ($loop->index >= $loop->count * 3 / 4 ? 'right-0' : 'left-1/2 -translate-x-1/2') }}"><strong>{{ $point['value'] }} {{ $unit }}</strong> {{ $point['label'] }}</div>
+                                <div class="w-full max-w-6 rounded-t bg-chart group-hover:opacity-80" style="height: {{ round($point['value'] / $max * 100, 2) }}%"></div>
+                                <div class="pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded bg-ink px-2 py-1 text-xs whitespace-nowrap text-paper group-hover:block {{ $loop->index < $loop->count / 4 ? 'left-0' : ($loop->index >= $loop->count * 3 / 4 ? 'right-0' : 'left-1/2 -translate-x-1/2') }}"><strong>{{ $point['value'] }} {{ $unit }}</strong> {{ $point['label'] }}</div>
                             </div>
                         @endforeach
                     </div>

@@ -12,12 +12,16 @@ A school library app for browsing books, requesting loans and tracking returns. 
 - **Members** request loans, renew them once, follow their loan history and review books they have returned.
 - **Admins** manage books, covers and categories, approve accounts, hand books over and take them back, and record fine payments.
 - **Dashboard and reports** chart loans over time, by category and by book, and list overdue loans and fines. Reports can be printed or downloaded as CSV.
-- **Password reset** by email.
+- **Service desk**: staff find a member, scan a book code to lend it, and take books back in one place.
+- **Waiting list**: members queue for a book that is out and hear by email and on their home page when it is back.
+- **Saved books**, a light and dark theme, and **password reset** by email.
 - Every page works on a phone.
 - **CSV import and export** for the book list. An import adds every row or none.
 - **Email reminders** go out the day before a loan is due, and 1, 3 and 7 days after it is late.
 
 ![Catalogue front page with books on a shelf](docs/images/catalogue.png)
+
+![Service desk with a member's loans](docs/images/service-desk.png)
 
 ![Admin dashboard with loan charts](docs/images/admin-dashboard.png)
 

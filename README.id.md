@@ -37,6 +37,9 @@ Project ini sudah mendukung alur:
 - Lihat detail buku.
 
 ### User
+- Antre buku yang sedang habis, lalu dikabari lewat email dan di beranda saat tersedia.
+- Simpan buku untuk dibaca nanti.
+- Mode terang dan gelap.
 - Atur ulang kata sandi lewat email.
 - Register akun (status default `pending`).
 - Login hanya jika akun sudah `active`.
@@ -59,12 +62,15 @@ Project ini sudah mendukung alur:
   - set dipinjam
   - set dikembalikan (denda dihitung otomatis)
   - catat pembayaran denda
+- Meja layanan: cari anggota, pindai kode buku untuk meminjamkan, dan terima buku kembali di satu halaman.
 - Grafik peminjaman di dashboard: per bulan dan per kategori.
 - Laporan per periode: grafik, buku terpopuler, buku terlambat, denda, cetak, dan unduh CSV.
 - Impor dan ekspor buku lewat CSV.
 - Hapus ulasan yang tidak pantas.
 
 ![Halaman depan dengan rak buku](docs/images/catalogue.png)
+
+![Meja layanan](docs/images/service-desk.png)
 
 ![Dashboard admin dengan grafik](docs/images/admin-dashboard.png)
 

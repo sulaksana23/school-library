@@ -1,33 +1,53 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/bitter';
-@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/gabarito';
+@import '@fontsource-variable/instrument-sans';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
 @source '../**/*.blade.php';
-@source '../../app/Support';
 
 @theme {
-    --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Bitter Variable', ui-serif, Georgia, serif;
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Gabarito Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink: #1b2340;
-    --color-muted: #586079;
-    --color-paper: #f2f4f9;
-    --color-line: #d8ddea;
-    --color-stamp: #2c40b5;
-    --color-stamp-dark: #212f8a;
-    --color-due: #f5b82e;
+    --color-ink: #15241b;
+    --color-muted: #55675c;
+    --color-paper: #f1f5f2;
+    --color-surface: #ffffff;
+    --color-line: #dae3dd;
+    --color-edge: #8fa197;
+    --color-tint: #dff0e7;
 
-    /* Kain jilid buku, satu warna per kategori. */
-    --color-cloth-red: #a8362b;
-    --color-cloth-green: #1f5c4a;
-    --color-cloth-navy: #24356f;
-    --color-cloth-plum: #6a3160;
-    --color-cloth-teal: #17697a;
-    --color-cloth-brown: #7a4a21;
+    /* Warna isi tombol dan warna tulisan dipisah supaya keduanya terbaca di mode gelap. */
+    --color-brand: #0b6b45;
+    --color-brand-strong: #084f33;
+    --color-brand-text: #0b6b45;
+    --color-chart: #0b6b45;
+    --color-hero: #0c5238;
+    --color-due: #ffc53d;
+    --color-danger: #b93420;
+    --color-danger-text: #ad2c19;
 }
 
 @layer base {
+    @media screen {
+        [data-theme='dark'] {
+            color-scheme: dark;
+            --color-ink: #e6efe9;
+            --color-muted: #9cafa4;
+            --color-paper: #0e1612;
+            --color-surface: #16201b;
+            --color-line: #28352e;
+            --color-edge: #55695e;
+            --color-tint: #1c3328;
+            --color-brand: #14774e;
+            --color-brand-strong: #199060;
+            --color-brand-text: #6fd3a3;
+            --color-chart: #35a877;
+            --color-hero: #0d3f2c;
+            --color-danger-text: #ff9c88;
+        }
+    }
+
     body {
         @apply bg-paper font-sans text-ink antialiased;
     }
@@ -45,33 +65,33 @@
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-stamp;
+        @apply outline-2 outline-offset-2 outline-brand-text;
     }
 }
 
 @layer components {
     .btn {
-        @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-ink hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-ink hover:border-edge disabled:cursor-not-allowed disabled:opacity-50;
     }
 
     .btn-primary {
-        @apply border-stamp bg-stamp text-white hover:border-stamp-dark hover:bg-stamp-dark;
+        @apply border-brand bg-brand text-white hover:border-brand-strong hover:bg-brand-strong;
     }
 
     .btn-danger {
-        @apply text-cloth-red hover:border-cloth-red;
+        @apply text-danger-text hover:border-danger-text;
     }
 
     .btn-sm {
-        @apply min-h-8 px-2.5 py-1;
+        @apply min-h-8 px-3 py-1;
     }
 
     .panel {
-        @apply rounded-lg border border-line bg-white;
+        @apply rounded-xl bg-surface;
     }
 
-    .panel-title {
-        @apply border-b border-line px-4 py-2.5 font-display text-base font-bold;
+    .tab {
+        @apply shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-muted hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-paper;
     }
 
     .label {
@@ -79,7 +99,7 @@
     }
 
     .field {
-        @apply block min-h-9 w-full rounded-md border border-[#aab2c8] bg-white px-3 py-1.5 text-base placeholder:text-muted sm:text-sm;
+        @apply block min-h-9 w-full rounded-lg border border-edge bg-surface px-3 py-1.5 text-base placeholder:text-muted sm:text-sm;
     }
 
     .field[type='file'] {
@@ -87,7 +107,7 @@
     }
 
     .link {
-        @apply font-semibold text-stamp underline underline-offset-4 hover:text-stamp-dark;
+        @apply font-semibold text-brand-text underline underline-offset-4 hover:no-underline;
     }
 
     .data {
@@ -135,10 +155,6 @@
     }
 
     .chip {
-        @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
-    }
-
-    .spine {
-        @apply transition-transform duration-200 hover:-translate-y-3 focus-visible:-translate-y-3 motion-reduce:transition-none;
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
     }
 }

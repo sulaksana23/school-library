@@ -8,38 +8,40 @@
         ['Pinjaman terlambat', $stats['overdue_loans'], route('admin.loan_requests.index', ['status' => 'overdue']), true],
     ];
 @endphp
-<h2 class="text-base">Perlu dikerjakan</h2>
-<ul class="panel mt-2 grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-    @foreach($work as [$label, $count, $url, $urgent])
-        <li><a href="{{ $url }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-paper">
-            <span class="text-sm font-medium">{{ $label }}</span>
-            <span @class(['font-display text-2xl font-bold', 'text-muted' => $count === 0, 'text-cloth-red' => $count > 0 && $urgent, 'text-stamp' => $count > 0 && ! $urgent])>{{ $count }}</span>
-        </a></li>
-    @endforeach
-</ul>
-<p class="mt-3 text-sm text-muted">Koleksi berisi {{ $stats['books'] }} judul dalam {{ $stats['categories'] }} kategori, dengan {{ $stats['users'] }} anggota dan {{ $stats['active_loans'] }} pinjaman aktif.</p>
-<div class="mt-5 grid gap-3 lg:grid-cols-[3fr_2fr]">
-    <x-column-chart :points="$trend" title="Buku dipinjam, 12 bulan terakhir" />
-    <x-bar-chart :rows="$byCategory" title="Kategori yang dipinjam, 12 bulan terakhir" />
+<div class="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <section class="lg:col-start-2 lg:row-start-1">
+        <h2 class="sr-only">Perlu dikerjakan</h2>
+        <ul class="grid grid-cols-3 gap-2 lg:grid-cols-1">
+            @foreach($work as [$label, $count, $url, $urgent])
+                <li><a href="{{ $url }}" @class(['flex h-full flex-col justify-between gap-1 rounded-xl p-3 lg:flex-row lg:items-center lg:px-4 lg:py-3.5', 'bg-surface text-muted hover:text-ink' => $count === 0, 'bg-danger text-white' => $count > 0 && $urgent, 'bg-due text-[#2a1c00]' => $count > 0 && ! $urgent])>
+                    <span class="text-sm leading-tight font-medium">{{ $label }}</span>
+                    <span class="font-display text-3xl leading-none font-bold">{{ $count }}</span>
+                </a></li>
+            @endforeach
+        </ul>
+        <dl class="mt-3 hidden grid-cols-2 gap-x-4 gap-y-3 px-1 lg:grid">
+            @foreach(['Judul buku' => $stats['books'], 'Kategori' => $stats['categories'], 'Anggota' => $stats['users'], 'Pinjaman aktif' => $stats['active_loans']] as $label => $value)
+                <div><dt class="text-sm text-muted">{{ $label }}</dt><dd class="font-display text-xl font-bold">{{ $value }}</dd></div>
+            @endforeach
+        </dl>
+    </section>
+    <x-column-chart :points="$trend" title="Buku dipinjam, 12 bulan terakhir" height="h-36 lg:h-50" class="h-full" />
 </div>
-<div class="mt-6 mb-2 flex items-baseline justify-between"><h2 class="text-base">Peminjaman terbaru</h2><a href="{{ route('admin.loan_requests.index') }}" class="link text-sm">Lihat semua</a></div>
-<div class="panel relative overflow-x-auto">
-    <table class="data">
-        <thead><tr><th>Kode</th><th>Anggota</th><th>Buku</th><th>Batas kembali</th><th>Status</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
-        <tbody>
-        @forelse($latestBorrowings as $item)
-            <tr>
-                <td><a href="{{ route('admin.loan_requests.show', $item) }}" class="link whitespace-nowrap">{{ $item->transaction_code }}</a></td>
-                <td data-label="Anggota" class="whitespace-nowrap">{{ $item->user?->name }}</td>
-                <td data-label="Buku" class="min-w-48">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') }}</td>
-                <td data-label="Batas kembali" class="whitespace-nowrap">{{ $item->return_date?->format('d-m-Y') }}</td>
-                <td data-label="Status"><x-loan-status :loan="$item" /></td>
-                <td><div class="flex justify-end gap-2"><x-admin-loan-actions :loan="$item" /></div></td>
-            </tr>
-        @empty
-            <tr><td colspan="6" class="text-muted">Belum ada peminjaman.</td></tr>
-        @endforelse
-        </tbody>
-    </table>
+<div class="mt-3 grid items-start gap-3 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <x-bar-chart :rows="$byCategory" title="Per kategori" />
+    <div class="panel min-w-0">
+        <div class="flex items-baseline justify-between px-4 pt-4 pb-1"><h2 class="text-base">Peminjaman terbaru</h2><a href="{{ route('admin.loan_requests.index') }}" class="link text-sm">Lihat semua</a></div>
+        <ul class="divide-y divide-line">
+            @forelse($latestBorrowings as $item)
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5 text-sm">
+                    <div class="min-w-0 flex-1 basis-44"><a href="{{ route('admin.loan_requests.show', $item) }}" class="block truncate font-semibold hover:underline">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') ?: $item->transaction_code }}</a><span class="text-muted">{{ $item->user?->name }}, <span class="whitespace-nowrap">kembali {{ $item->return_date?->format('d-m-Y') }}</span></span></div>
+                    <x-loan-status :loan="$item" />
+                    <div class="flex gap-2 empty:hidden"><x-admin-loan-actions :loan="$item" /></div>
+                </li>
+            @empty
+                <li class="px-4 py-4 text-muted">Belum ada peminjaman.</li>
+            @endforelse
+        </ul>
+    </div>
 </div>
 @endsection

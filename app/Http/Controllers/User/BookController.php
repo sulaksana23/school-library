@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Book;
+use App\Models\BookWait;
 use App\Models\BorrowingDetail;
 use App\Models\Category;
 use Illuminate\Http\Request;
@@ -56,6 +57,8 @@ class BookController extends Controller
         return view('user.books.show', [
             'book' => $book,
             'canReview' => $book->wasReturnedBy(auth()->user()),
+            'saved' => auth()->user()->savedBooks()->whereKey($book->id)->exists(),
+            'wait' => BookWait::query()->where('book_id', $book->id)->where('user_id', auth()->id())->first(),
             'ownReview' => $book->ratings->firstWhere('member_id', auth()->id()),
         ]);
     }

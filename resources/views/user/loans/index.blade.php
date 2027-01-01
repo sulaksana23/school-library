@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-2xl">Pinjaman saya</h1>
+    <h1 class="text-3xl">Pinjaman saya</h1>
     <a href="{{ route('user.loans.create') }}" class="btn btn-primary">Ajukan pinjaman</a>
 </div>
 <ul class="panel mt-6 divide-y divide-line">

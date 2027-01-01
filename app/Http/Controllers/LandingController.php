@@ -34,6 +34,7 @@ class LandingController extends Controller
 
         return view('landing.index', [
             'books' => $books,
+            'popular' => Book::query()->withCount('borrowingDetails')->orderByDesc('borrowing_details_count')->orderBy('id')->limit(6)->get(),
             'search' => $search,
             'categoryId' => $categoryId,
             'categories' => Cache::remember('landing_active_categories', now()->addMinutes(15), function () {

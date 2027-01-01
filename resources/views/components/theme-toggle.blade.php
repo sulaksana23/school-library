@@ -1,0 +1,1 @@
+<button type="button" data-theme-toggle aria-label="Ganti mode terang atau gelap" title="Mode terang atau gelap" {{ $attributes->class('grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-tint hover:text-ink') }}><i class="bi bi-circle-half" aria-hidden="true"></i></button>

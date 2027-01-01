@@ -10,7 +10,7 @@
 </form>
 <dl class="panel mt-4 grid grid-cols-2 gap-px overflow-hidden bg-line lg:grid-cols-4">
     @foreach($stats as $label => $value)
-        <div class="bg-white px-4 py-3"><dt class="text-sm text-muted">{{ $label }}</dt><dd class="font-display text-xl font-bold">{{ $value }}</dd></div>
+        <div class="bg-surface px-4 py-3"><dt class="text-sm text-muted">{{ $label }}</dt><dd class="font-display text-xl font-bold">{{ $value }}</dd></div>
     @endforeach
 </dl>
 <div class="mt-3 grid gap-3 lg:grid-cols-2">
@@ -18,7 +18,7 @@
     <x-bar-chart :rows="$popular" title="Buku paling sering dipinjam" />
     <x-bar-chart :rows="$byCategory" title="Kategori yang dipinjam" />
 </div>
-<h2 class="mt-5 mb-2 text-base">Terlambat dan belum kembali</h2>
+<h2 class="mt-5 mb-2 text-lg">Terlambat dan belum kembali</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Anggota</th><th>Kontak</th><th>Buku</th><th>Batas kembali</th><th>Terlambat</th><th class="text-right">Denda</th></tr></thead>
@@ -36,7 +36,7 @@
         </tbody>
     </table>
 </div>
-<h2 class="mt-5 mb-2 text-base">Denda yang belum dibayar</h2>
+<h2 class="mt-5 mb-2 text-lg">Denda yang belum dibayar</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Kode</th><th>Anggota</th><th class="text-right">Denda</th></tr></thead>

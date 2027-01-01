@@ -5,7 +5,7 @@
         @else
             <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="btn">Sebelumnya</a>
         @endif
-        <span class="text-sm text-muted">Halaman {{ $paginator->currentPage() }}@if(method_exists($paginator, 'lastPage')) dari {{ $paginator->lastPage() }}@endif</span>
+        <span class="text-sm whitespace-nowrap text-muted">Halaman {{ $paginator->currentPage() }}@if(method_exists($paginator, 'lastPage')) dari {{ $paginator->lastPage() }}@endif</span>
         @if($paginator->hasMorePages())
             <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="btn">Berikutnya</a>
         @else

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
 use App\Services\BookImportService;
+use App\Services\WaitingList;
 use App\Support\Csv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class BookController extends Controller
         ]);
     }
 
-    public function update(Request $request, Book $book): RedirectResponse
+    public function update(Request $request, Book $book, WaitingList $waitingList): RedirectResponse
     {
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:100', 'unique:books,code,'.$book->id],
@@ -96,6 +97,7 @@ class BookController extends Controller
         }
 
         $book->update($validated);
+        $waitingList->notify($book);
 
         return redirect()->route('admin.books.index')->with('success', 'Buku berhasil diupdate.');
     }
