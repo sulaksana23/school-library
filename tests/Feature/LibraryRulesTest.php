@@ -161,7 +161,7 @@ class LibraryRulesTest extends TestCase
         $send("\u{FEFF}kode;judul;kategori;stok\nA-1;Satu;Puisi;2\nA-2;Dua;puisi;0\n")->assertSessionHasNoErrors();
         $this->assertDatabaseCount('books', 3);
         $this->assertDatabaseHas('categories', ['name' => 'Puisi']);
-        $this->assertDatabaseMissing('categories', ['name' => 'puisi']);
+        $this->assertDatabaseCount('categories', 2);
 
         $template = $this->get(route('admin.books.import_template'))->streamedContent();
         $send($template)->assertSessionHasNoErrors();
