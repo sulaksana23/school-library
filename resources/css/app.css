@@ -9,6 +9,16 @@
     --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Gabarito Variable', ui-sans-serif, system-ui, sans-serif;
 
+    /* Ukuran padat: semua jarak dan tulisan ikut mengecil dari sini. */
+    --spacing: 0.22rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.25rem;
+    --text-3xl: 1.5rem;
+    --text-4xl: 1.875rem;
+
     --color-ink: #15241b;
     --color-muted: #55675c;
     --color-paper: #f1f5f2;
@@ -29,6 +39,12 @@
 }
 
 @layer base {
+    @media (width >= 48rem) {
+        :root {
+            --spacing: 0.2rem;
+        }
+    }
+
     @media screen {
         [data-theme='dark'] {
             color-scheme: dark;
@@ -49,7 +65,7 @@
     }
 
     body {
-        @apply bg-paper font-sans text-ink antialiased;
+        @apply bg-paper font-sans text-base text-ink antialiased;
     }
 
     h1,
@@ -99,7 +115,7 @@
     }
 
     .field {
-        @apply block min-h-9 w-full rounded-lg border border-edge bg-surface px-3 py-1.5 text-base placeholder:text-muted sm:text-sm;
+        @apply block min-h-9 w-full rounded-lg border border-edge bg-surface px-3 py-1.5 text-[1rem] placeholder:text-muted sm:text-sm;
     }
 
     .field[type='file'] {
@@ -115,42 +131,45 @@
     }
 
     .data th {
-        @apply border-b border-line px-4 py-2 font-semibold whitespace-nowrap text-muted;
+        @apply border-b border-line px-4 py-1.5 font-semibold whitespace-nowrap text-muted;
     }
 
     .data td {
-        @apply border-b border-line px-4 py-2 align-middle;
+        @apply border-b border-line px-4 py-1.5 align-middle;
     }
 
     .data tbody tr:last-child td {
         @apply border-b-0;
     }
 
-    /* Di HP setiap baris menjadi satu blok, jadi tidak perlu digeser ke samping. */
+    /* Di HP kolom mengalir ke samping dalam satu blok, jadi tiap data cukup 2 sampai 3 baris. */
     @media screen and (width < 48rem) {
         .data thead {
             @apply sr-only;
         }
 
         .data tr {
-            @apply block border-b border-line px-4 py-2.5 last:border-b-0;
+            @apply flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b border-line px-4 py-2 last:border-b-0;
         }
 
         .data td {
-            @apply flex min-w-0 items-center justify-between gap-4 border-0 px-0 py-0.5 text-right wrap-anywhere whitespace-normal;
+            @apply min-w-0 border-0 p-0 text-left wrap-anywhere whitespace-normal empty:hidden;
         }
 
-        .data td:first-child,
+        .data td:first-child {
+            @apply -order-2 grow basis-[52%];
+        }
+
         .data td[colspan] {
-            @apply justify-start text-left;
+            @apply basis-full;
         }
 
         .data td[data-label]::before {
-            @apply shrink-0 text-muted content-[attr(data-label)];
+            @apply mr-1 font-normal text-muted content-[attr(data-label)];
         }
 
         .data td:not([data-label]):not(:first-child) {
-            @apply pt-1.5;
+            @apply -order-1 ml-auto;
         }
     }
 

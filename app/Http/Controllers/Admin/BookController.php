@@ -30,7 +30,7 @@ class BookController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate(20)
             ->withQueryString();
 
         return view('admin.books.index', compact('books', 'search'));

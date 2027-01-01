@@ -9,7 +9,10 @@ use App\Models\User;
 use App\Notifications\BookAvailable;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DeskAndWaitingListTest extends TestCase
@@ -97,5 +100,24 @@ class DeskAndWaitingListTest extends TestCase
         $this->get(route('user.saved.index'))->assertOk()->assertSee('Madilog');
         $this->delete(route('user.books.unsave', $book));
         $this->assertSame(0, $this->member->savedBooks()->count());
+    }
+
+    public function test_real_cover_is_saved_only_when_title_and_author_match(): void
+    {
+        Storage::fake('public');
+        $image = UploadedFile::fake()->image('cover.jpg', 200, 300)->getContent();
+        Http::fake([
+            'covers.openlibrary.org/b/id/7-L.jpg' => Http::response($image),
+            'openlibrary.org/*' => Http::response(['docs' => [
+                ['title' => 'Cosmos', 'author_name' => ['Orang Lain'], 'cover_i' => 5],
+                ['title' => 'Cosmos', 'author_name' => ['Carl Sagan'], 'cover_i' => 7],
+            ]]),
+        ]);
+        $cosmos = Book::factory()->create(['title' => 'Cosmos', 'author' => 'Carl Sagan', 'cover' => null]);
+        $other = Book::factory()->create(['title' => 'Madilog', 'author' => 'Tan Malaka', 'cover' => null]);
+        $this->artisan('library:covers')->assertSuccessful();
+
+        Storage::disk('public')->assertExists($cosmos->fresh()->cover);
+        $this->assertNull($other->fresh()->cover);
     }
 }

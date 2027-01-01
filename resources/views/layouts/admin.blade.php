@@ -17,7 +17,7 @@
 <head>
     @include('layouts.partials.head')
 </head>
-<body class="min-h-screen pb-20 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:pb-0 print:block">
+<body class="min-h-screen pb-20 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:pb-0 print:block">
     <a href="#isi" class="btn sr-only focus:not-sr-only focus:absolute focus:z-50">Langsung ke isi</a>
     <aside class="hidden bg-surface lg:block print:hidden">
         <div class="sticky top-0 max-h-screen overflow-y-auto p-3">
@@ -26,8 +26,8 @@
         </div>
     </aside>
     <div class="min-w-0">
-        <main id="isi" class="mx-auto max-w-6xl px-4 py-4 sm:px-6">
-            <div class="mb-4 flex items-center justify-between gap-3">
+        <main id="isi" class="mx-auto max-w-6xl px-4 py-3 sm:px-5">
+            <div class="mb-2.5 flex items-center justify-between gap-3">
                 <h1 class="min-w-0 text-2xl">{{ $title ?? 'Admin' }}</h1>
                 <x-theme-toggle class="print:hidden" />
             </div>

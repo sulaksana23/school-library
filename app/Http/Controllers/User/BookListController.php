@@ -15,7 +15,7 @@ class BookListController extends Controller
     public function index(Request $request): View
     {
         return view('user.saved.index', [
-            'books' => $request->user()->savedBooks()->withAvg('ratings', 'rating')->orderByPivot('created_at', 'desc')->paginate(12),
+            'books' => $request->user()->savedBooks()->withAvg('ratings', 'rating')->orderByPivot('created_at', 'desc')->paginate(24),
             'waits' => BookWait::query()->with('book')->where('user_id', $request->user()->id)->oldest()->get(),
         ]);
     }

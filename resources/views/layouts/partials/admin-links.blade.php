@@ -1,5 +1,5 @@
 @foreach($groups as $group => $items)
-    @if($group !== '')<p class="mt-4 mb-1 px-3 text-xs text-muted">{{ $group }}</p>@endif
+    @if($group !== '')<p class="mt-2.5 mb-0.5 px-3 text-xs text-muted">{{ $group }}</p>@endif
     @foreach($items as [$route, $label, $icon, $active])
         @php($here = request()->routeIs($active))
         <a href="{{ route($route) }}" @if($here) aria-current="page" @endif class="flex items-center gap-3 rounded-full px-3 py-1.5 text-sm font-medium {{ $here ? 'bg-tint text-brand-text' : 'text-ink hover:bg-paper' }}">

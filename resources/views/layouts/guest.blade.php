@@ -12,7 +12,7 @@
 <body @class(['flex min-h-screen flex-col', 'pb-20 md:pb-0' => $member])>
     <a href="#isi" class="btn sr-only focus:not-sr-only focus:absolute focus:z-50">Langsung ke isi</a>
     <header class="bg-surface">
-        <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:px-6">
+        <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1.5 sm:px-6">
             <x-logo :href="$member ? route('user.dashboard') : route('home')" />
             <nav aria-label="Utama" class="ml-6 hidden flex-1 gap-1 md:flex">
                 @foreach($links as [$route, $label, , $active])
@@ -34,7 +34,7 @@
 
     @yield('hero')
 
-    <main id="isi" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+    <main id="isi" class="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6">
         <x-flash-message />
         @yield('content')
     </main>

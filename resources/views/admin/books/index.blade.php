@@ -20,7 +20,7 @@
         <tbody>
         @forelse($books as $book)
             <tr>
-                <td class="min-w-56"><div class="flex items-center gap-3"><span class="w-8 shrink-0"><x-book-cover :book="$book" small /></span><span><span class="block font-semibold">{{ $book->title }}</span><span class="text-muted">{{ $book->author }}</span></span></div></td>
+                <td class="md:min-w-56"><div class="flex items-center gap-3"><span class="w-8 shrink-0"><x-book-cover :book="$book" small /></span><span><span class="block font-semibold">{{ $book->title }}</span><span class="text-muted">{{ $book->author }}</span></span></div></td>
                 <td data-label="Kode" class="whitespace-nowrap">{{ $book->code }}</td>
                 <td data-label="Kategori">{{ $book->category?->name ?: 'Belum diisi' }}</td>
                 <td data-label="Stok" @class(['text-right tabular-nums', 'font-semibold text-danger-text' => $book->stock < 1])>{{ $book->stock }}</td>

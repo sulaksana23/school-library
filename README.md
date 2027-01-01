@@ -14,6 +14,7 @@ A school library app for browsing books, requesting loans and tracking returns. 
 - **Dashboard and reports** chart loans over time, by category and by book, and list overdue loans and fines. Reports can be printed or downloaded as CSV.
 - **Service desk**: staff find a member, scan a book code to lend it, and take books back in one place.
 - **Waiting list**: members queue for a book that is out and hear by email and on their home page when it is back.
+- **Real covers**: `php artisan library:covers` downloads missing cover images from Open Library.
 - **Saved books**, a light and dark theme, and **password reset** by email.
 - Every page works on a phone.
 - **CSV import and export** for the book list. An import adds every row or none.

@@ -8,7 +8,7 @@
         @forelse($reviews as $review)
             <tr>
                 <td class="font-semibold">{{ $review->book?->title }}</td><td data-label="Anggota">{{ $review->member?->name }}</td><td data-label="Nilai" class="whitespace-nowrap">{{ $review->rating }} dari 5</td>
-                <td data-label="Ulasan" class="min-w-56 whitespace-pre-line">{{ $review->review }}</td>
+                <td data-label="Ulasan" class="md:min-w-56 whitespace-pre-line">{{ $review->review }}</td>
                 <td><form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Hapus ulasan ini?')" class="flex justify-end">@csrf @method('DELETE')<button class="btn btn-sm btn-danger">Hapus</button></form></td>
             </tr>
         @empty

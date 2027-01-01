@@ -19,7 +19,7 @@
             <tr>
                 <td><a href="{{ route('admin.loan_requests.show', $item) }}" class="link whitespace-nowrap">{{ $item->transaction_code }}</a></td>
                 <td data-label="Anggota" class="whitespace-nowrap">{{ $item->user?->name }}</td>
-                <td data-label="Buku" class="min-w-48">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') }}</td>
+                <td data-label="Buku" class="md:min-w-48">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') }}</td>
                 <td data-label="Batas kembali" class="whitespace-nowrap">{{ $item->return_date?->format('d-m-Y') }}</td>
                 <td data-label="Status"><x-loan-status :loan="$item" /></td>
                 <td><div class="flex justify-end gap-2"><x-admin-loan-actions :loan="$item" /></div></td>

@@ -4,7 +4,7 @@
 <div class="mx-auto max-w-md py-4">
     <h1 class="text-3xl">Daftar anggota</h1>
     <p class="mt-2 text-muted">Petugas perpustakaan akan memeriksa akun Anda sebelum bisa dipakai.</p>
-    <form method="POST" action="{{ route('register.store') }}" class="panel mt-6 space-y-4 p-5">
+    <form method="POST" action="{{ route('register.store') }}" class="panel mt-4 space-y-4 p-5">
         @csrf
         <div><label class="label" for="name">Nama lengkap</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="name" class="field" required></div>
         <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" class="field" required></div>

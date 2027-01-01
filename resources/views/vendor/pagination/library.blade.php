@@ -1,5 +1,5 @@
 @if($paginator->hasPages())
-    <nav aria-label="Halaman" class="mt-8 flex items-center justify-between gap-3">
+    <nav aria-label="Halaman" class="mt-5 flex items-center justify-between gap-3">
         @if($paginator->onFirstPage())
             <span class="btn pointer-events-none opacity-40">Sebelumnya</span>
         @else

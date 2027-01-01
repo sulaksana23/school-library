@@ -17,7 +17,7 @@
         @endforeach
     </ul>
 @endif
-<div class="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+<div class="mt-5 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-8">
     @forelse($books as $book)
         <x-book-tile :book="$book" :href="route('user.books.show', $book)" />
     @empty

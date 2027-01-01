@@ -28,7 +28,7 @@ class BookController extends Controller
             })
             ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
             ->latest()
-            ->paginate(12)
+            ->paginate(24)
             ->withQueryString();
 
         $activeTitles = BorrowingDetail::query()

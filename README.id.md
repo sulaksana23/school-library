@@ -38,6 +38,7 @@ Project ini sudah mendukung alur:
 
 ### User
 - Antre buku yang sedang habis, lalu dikabari lewat email dan di beranda saat tersedia.
+- Ambil sampul asli dari Open Library dengan `php artisan library:covers`.
 - Simpan buku untuk dibaca nanti.
 - Mode terang dan gelap.
 - Atur ulang kata sandi lewat email.

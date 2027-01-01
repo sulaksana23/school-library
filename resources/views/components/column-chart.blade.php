@@ -1,4 +1,4 @@
-@props(['points', 'title', 'unit' => 'buku', 'height' => 'h-36'])
+@props(['points', 'title', 'unit' => 'buku', 'height' => 'h-32'])
 @php
     $top = max(1, $points->max('value'));
     // Batas atas bulat supaya garis bantu menunjuk angka utuh.
@@ -7,7 +7,7 @@
     $max = $step * $lines;
     $every = (int) ceil($points->count() / 6);
 @endphp
-<figure {{ $attributes->class('panel min-w-0 p-4') }}>
+<figure {{ $attributes->class('panel min-w-0 p-3') }}>
     <figcaption class="font-display font-bold">{{ $title }}</figcaption>
     @if($points->sum('value') === 0)
         <p class="mt-3 text-sm text-muted">Tidak ada peminjaman pada periode ini.</p>

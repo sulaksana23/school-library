@@ -32,7 +32,7 @@
     </ul>
 @endif
 
-<div class="mt-8 flex items-baseline justify-between gap-4">
+<div class="mt-5 flex items-baseline justify-between gap-4">
     <h2 class="text-xl">Pinjaman terakhir</h2>
     <a href="{{ route('user.loans.index') }}" class="link">Lihat semua</a>
 </div>

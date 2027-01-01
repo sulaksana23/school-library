@@ -22,6 +22,6 @@
         <div><label class="label" for="password_confirmation">Ulangi kata sandi baru</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="field"></div>
     </div>
     <p class="mt-2 text-sm text-muted">Kosongkan kata sandi kalau tidak ingin menggantinya.</p>
-    <button class="btn btn-primary mt-6">Simpan perubahan</button>
+    <button class="btn btn-primary mt-4">Simpan perubahan</button>
 </form>
 @endsection

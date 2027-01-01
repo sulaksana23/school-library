@@ -13,7 +13,7 @@ class CategoryController extends Controller
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::query()->latest()->paginate(10),
+            'categories' => Category::query()->latest()->paginate(20),
         ]);
     }
 
