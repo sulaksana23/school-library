@@ -6,8 +6,10 @@
         <h5>{{ $borrowing->transaction_code }}</h5>
         <p class="mb-1">User: {{ $borrowing->user?->name }} ({{ $borrowing->user?->email }})</p>
         <p class="mb-1">Tanggal Pinjam: {{ $borrowing->borrow_date?->format('d-m-Y') }}</p>
-        <p class="mb-1">Tanggal Kembali: {{ $borrowing->return_date?->format('d-m-Y') }}</p>
-        <p class="mb-3">Status: <span class="badge text-bg-secondary">{{ $borrowing->status }}</span></p>
+        <p class="mb-1">Batas Kembali: {{ $borrowing->return_date?->format('d-m-Y') }}</p>
+        <p class="mb-1">Diperpanjang: {{ $borrowing->renewals }} kali</p>
+        @if($borrowing->currentFine() > 0)<p class="mb-1">{{ $borrowing->status === 'borrowed' ? 'Denda sampai hari ini' : 'Denda' }}: Rp {{ number_format($borrowing->currentFine(), 0, ',', '.') }}{{ $borrowing->fine_paid_at ? ' (lunas)' : '' }}</p>@endif
+        <p class="mb-3">Status: <x-loan-status :loan="$borrowing" /></p>
 
         <div class="d-flex flex-wrap gap-2">
             @if($borrowing->status === 'pending')
@@ -33,6 +35,9 @@
                     @csrf
                     <button class="btn btn-dark btn-sm"><i class="bi bi-journal-check me-1"></i>Set Dikembalikan</button>
                 </form>
+            @endif
+            @if($borrowing->hasUnpaidFine())
+                <form method="POST" action="{{ route('admin.loan_requests.pay_fine', $borrowing) }}" onsubmit="return confirm('Catat denda ini sudah dibayar?')">@csrf<button class="btn btn-sm btn-success">Denda dibayar</button></form>
             @endif
         </div>
     </div>

@@ -1,14 +1,6 @@
 @extends('layouts.admin', ['title' => 'Dashboard Admin'])
 
 @php
-    $statusClasses = [
-        'pending' => 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200',
-        'approved' => 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200',
-        'borrowed' => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
-        'returned' => 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200',
-        'rejected' => 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200',
-    ];
-
     $summaryCards = [
         [
             'label' => 'Total Buku',
@@ -47,8 +39,16 @@
             'value' => $stats['active_loans'],
             'icon' => 'bi-arrow-repeat',
             'tone' => 'from-rose-500/10 to-pink-500/10 text-rose-700',
-            'meta' => 'Approved & borrowed',
+            'meta' => 'Disetujui dan dipinjam',
             'meta_icon' => 'bi-journal-check',
+        ],
+        [
+            'label' => 'Terlambat',
+            'value' => $stats['overdue_loans'],
+            'icon' => 'bi-exclamation-triangle',
+            'tone' => 'from-rose-500/10 to-red-500/10 text-red-700',
+            'meta' => 'Perlu ditagih',
+            'meta_icon' => 'bi-alarm',
         ],
     ];
 
@@ -112,7 +112,7 @@
         </div>
     </section>
 
-    <section class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
+    <section class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
         @foreach($summaryCards as $card)
             <article class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                 <div class="flex items-start justify-between gap-3">
@@ -175,9 +175,7 @@
                             <div class="text-xs text-slate-500"><i class="bi bi-arrow-right me-1"></i>s/d {{ $item->return_date?->format('d M Y') }}</div>
                         </td>
                         <td>
-                            <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize {{ $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200' }}">
-                                {{ $item->status }}
-                            </span>
+                            <x-loan-status :loan="$item" />
                         </td>
                         <td class="text-end">
                             <a href="{{ route('admin.loan_requests.show', $item) }}" class="btn btn-sm btn-outline-dark">

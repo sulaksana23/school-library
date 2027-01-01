@@ -51,8 +51,12 @@ class BookController extends Controller
 
     public function show(Book $book): View
     {
-        $book->load('category');
+        $book->load(['category', 'ratings.member:id,name']);
 
-        return view('user.books.show', compact('book'));
+        return view('user.books.show', [
+            'book' => $book,
+            'canReview' => $book->wasReturnedBy(auth()->user()),
+            'ownReview' => $book->ratings->firstWhere('member_id', auth()->id()),
+        ]);
     }
 }

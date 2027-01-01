@@ -49,43 +49,6 @@ class UserLoanManagementTest extends TestCase
         ]);
     }
 
-    public function test_user_can_return_own_borrowed_loan_and_stock_is_restored(): void
-    {
-        $user = $this->activeUser();
-        $book = Book::factory()->create([
-            'stock' => 0,
-        ]);
-
-        $borrowing = Borrowing::query()->create([
-            'transaction_code' => 'TRX-20260426-0002',
-            'user_id' => $user->id,
-            'borrow_date' => now()->toDateString(),
-            'return_date' => now()->addDays(7)->toDateString(),
-            'status' => 'borrowed',
-            'borrowed_at' => now(),
-        ]);
-
-        BorrowingDetail::query()->create([
-            'borrowing_id' => $borrowing->id,
-            'book_id' => $book->id,
-            'qty' => 1,
-        ]);
-
-        $this->actingAs($user)
-            ->post(route('user.loans.return', $borrowing))
-            ->assertRedirect(route('user.loans.show', $borrowing));
-
-        $this->assertDatabaseHas('borrowings', [
-            'id' => $borrowing->id,
-            'status' => 'returned',
-        ]);
-
-        $this->assertDatabaseHas('books', [
-            'id' => $book->id,
-            'stock' => 1,
-        ]);
-    }
-
     public function test_user_cannot_manage_other_users_loan(): void
     {
         $owner = $this->activeUser();

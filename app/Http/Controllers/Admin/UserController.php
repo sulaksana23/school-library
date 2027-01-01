@@ -35,7 +35,7 @@ class UserController extends Controller
     public function create(): View
     {
         return view('admin.users.create', [
-            'user' => new User(),
+            'user' => new User,
             'roleOptions' => $this->roleOptions(),
             'statusOptions' => $this->statusOptions(),
         ]);
@@ -72,6 +72,10 @@ class UserController extends Controller
     {
         if (auth()->id() === $user->id) {
             return back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
+        }
+
+        if ($user->borrowings()->exists()) {
+            return back()->with('error', 'Akun ini punya riwayat peminjaman sehingga tidak bisa dihapus. Ubah status akunnya menjadi rejected untuk menonaktifkan.');
         }
 
         $user->delete();

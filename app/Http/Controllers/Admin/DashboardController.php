@@ -20,9 +20,10 @@ class DashboardController extends Controller
                 'users' => User::query()->where('role', 'user')->count(),
                 'pending_accounts' => User::query()->where('role', 'user')->where('status_akun', 'pending')->count(),
                 'active_loans' => Borrowing::query()->whereIn('status', ['approved', 'borrowed'])->count(),
+                'overdue_loans' => Borrowing::query()->overdue()->count(),
             ],
             'latestBorrowings' => Borrowing::query()
-                ->with('user')
+                ->with(['user', 'details'])
                 ->withCount('details')
                 ->latest()
                 ->limit(8)

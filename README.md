@@ -9,15 +9,23 @@ A school library app for browsing books, requesting loans and tracking returns. 
 ## Features
 
 - **Visitors** browse the catalogue, search, filter by category and open book details.
-- **Members** request loans and see their own loan history. Each loan gets a code and a due date 7 days ahead.
-- **Admins** manage books, covers and categories, approve accounts, and move loans from request to return.
+- **Members** request loans, renew them once, follow their loan history and review books they have returned.
+- **Admins** manage books, covers and categories, approve accounts, hand books over and take them back, and record fine payments.
+- **Reports** show the most borrowed books, overdue loans and fines for any period, with a CSV download.
+- **CSV import and export** for the book list. An import adds every row or none.
+- **Email reminders** go out the day before a loan is due, and 1, 3 and 7 days after it is late.
+
+![Library report with popular books, overdue loans and fines](docs/images/reports.png)
 
 The app also enforces the rules a librarian would:
 
 - Accounts that aren't active can't sign in.
 - A member can't borrow the same title twice at once.
+- A member can have up to 5 books requested or on loan.
 - Books with no stock can't be borrowed.
 - Stock goes down when a book is handed over and up when it is returned.
+- Late books cost Rp 1,000 per book per day. Members with a late book or an unpaid fine can't borrow or renew.
+- Books and members with loan history can't be deleted.
 
 ## Quick start
 
@@ -44,10 +52,39 @@ These accounts are for local use only. Don't seed them on a public server.
 
 ## How a loan works
 
-1. A member requests a book, and the loan starts as `pending`.
-2. An admin approves or rejects it.
-3. The admin marks it `borrowed` when the book is handed over.
-4. The admin marks it `returned` when the book comes back.
+```mermaid
+flowchart LR
+    A[Member requests books] --> B{Admin reviews}
+    B -->|Rejects| C[Rejected]
+    B -->|Approves| D[Approved]
+    D -->|Books handed over| E[On loan, 7 days]
+    E -->|Renewed once, if not late| E
+    E -->|Admin takes books back| F{Late?}
+    F -->|No| G[Returned]
+    F -->|Yes| H[Returned with a fine]
+    H -->|Admin records payment| G
+```
+
+The loan period starts when the books are handed over. Only an admin can mark them as returned.
+
+| Member dashboard | Book reviews |
+| --- | --- |
+| ![Member dashboard with a due date notice](docs/images/member-dashboard.png) | ![Review form and member reviews](docs/images/reviews.png) |
+
+## Settings
+
+Set these in `.env`:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `LIBRARY_LOAN_DAYS` | `7` | Length of a loan |
+| `LIBRARY_MAX_BOOKS` | `5` | Books one member can have at once |
+| `LIBRARY_RENEWAL_DAYS` | `7` | Days added by a renewal |
+| `LIBRARY_MAX_RENEWALS` | `1` | Renewals per loan |
+| `LIBRARY_FINE_PER_DAY` | `1000` | Fine in rupiah per book per day, `0` for none |
+| `LIBRARY_TIMEZONE` | `Asia/Jakarta` | Time zone for due dates |
+
+Reminders need working `MAIL_*` settings. The `scheduler` container sends them at 07:00. Without Docker, run `php artisan schedule:run` every minute from cron.
 
 ## Useful commands
 

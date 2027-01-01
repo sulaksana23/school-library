@@ -1,21 +1,12 @@
 @extends('layouts.user', ['title' => 'Ajukan Peminjaman'])
 
 @section('content')
+@if($blockedReason)
+    <div class="alert alert-warning">{{ $blockedReason }}</div>
+@endif
 <div class="card card-body mb-3">
-    <div class="row g-3">
-        <div class="col-md-4">
-            <label class="form-label">Kode Transaksi (otomatis)</label>
-            <input type="text" class="form-control" value="{{ $previewTransactionCode }}" readonly>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Tanggal Pinjam (otomatis)</label>
-            <input type="date" class="form-control" value="{{ $autoBorrowDate }}" readonly>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Tanggal Kembali (otomatis +7 hari)</label>
-            <input type="date" class="form-control" value="{{ $autoReturnDate }}" readonly>
-        </div>
-    </div>
+    <p class="mb-0">Anda bisa mengajukan <strong>{{ $remaining }} buku</strong> lagi. Masa pinjam {{ config('library.loan_days') }} hari, dihitung sejak buku Anda terima.
+    @if(config('library.fine_per_day') > 0) Denda terlambat Rp {{ number_format(config('library.fine_per_day'), 0, ',', '.') }} per buku per hari. @endif</p>
 </div>
 
 <form method="POST" action="{{ route('user.loans.store') }}" class="card card-body">
@@ -39,6 +30,6 @@
         <label class="form-label">Catatan</label>
         <textarea name="notes" rows="3" class="form-control">{{ old('notes') }}</textarea>
     </div>
-    <button class="btn btn-primary">Kirim Pengajuan</button>
+    <button class="btn btn-primary" @disabled($blockedReason !== null || $remaining === 0)>Kirim Pengajuan</button>
 </form>
 @endsection

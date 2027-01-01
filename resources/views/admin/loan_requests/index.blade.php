@@ -6,8 +6,8 @@
     <div class="col-md-3">
         <select name="status" class="form-select">
             <option value="">Semua Status</option>
-            @foreach(['pending', 'approved', 'rejected', 'borrowed', 'returned'] as $s)
-                <option value="{{ $s }}" @selected($status === $s)>{{ $s }}</option>
+            @foreach([...\App\Models\Borrowing::LABELS, 'overdue' => 'Terlambat'] as $value => $label)
+                <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
             @endforeach
         </select>
     </div>
@@ -24,7 +24,7 @@
                     <td>{{ $item->transaction_code }}</td>
                     <td>{{ $item->user?->name }}</td>
                     <td>{{ $item->details->count() }} buku</td>
-                    <td><span class="badge text-bg-secondary">{{ $item->status }}</span></td>
+                    <td><x-loan-status :loan="$item" /></td>
                     <td class="d-flex flex-wrap gap-1">
                         <a href="{{ route('admin.loan_requests.show', $item) }}" class="btn btn-sm btn-info">Detail</a>
                         @if($item->status === 'pending')
@@ -36,6 +36,9 @@
                         @endif
                         @if($item->status === 'borrowed')
                             <form method="POST" action="{{ route('admin.loan_requests.mark_returned', $item) }}">@csrf<button class="btn btn-sm btn-dark">Set Dikembalikan</button></form>
+                        @endif
+                        @if($item->hasUnpaidFine())
+                            <form method="POST" action="{{ route('admin.loan_requests.pay_fine', $item) }}" onsubmit="return confirm('Catat denda ini sudah dibayar?')">@csrf<button class="btn btn-sm btn-success">Denda dibayar</button></form>
                         @endif
                     </td>
                 </tr>
