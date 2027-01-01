@@ -130,6 +130,8 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        $this->call(SampleLoanSeeder::class);
+
         $admin->refresh();
     }
 }

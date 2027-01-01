@@ -259,4 +259,14 @@ class LibraryRulesTest extends TestCase
         $this->post(route('register.store'), [])->assertSessionHasErrors(['name' => 'Nama wajib diisi.']);
         $this->get('/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
     }
+
+    public function test_sample_data_fills_the_charts_once(): void
+    {
+        $this->seed();
+        $count = Borrowing::query()->count();
+        $this->seed();
+        $this->assertSame($count, Borrowing::query()->count());
+        $this->assertSame(0, Borrowing::query()->whereDate('borrow_date', '>', Borrowing::today())->orWhereDate('returned_at', '>', Borrowing::today())->count());
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->assertDontSee('Tidak ada peminjaman');
+    }
 }
