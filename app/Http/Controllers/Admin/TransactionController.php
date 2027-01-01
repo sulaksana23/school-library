@@ -15,7 +15,7 @@ class TransactionController extends Controller
                 ->with(['user', 'details.book'])
                 ->whereIn('status', ['borrowed', 'returned'])
                 ->latest()
-                ->paginate(10),
+                ->paginate(20),
         ]);
     }
 }

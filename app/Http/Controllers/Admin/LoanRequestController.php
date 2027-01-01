@@ -24,7 +24,7 @@ class LoanRequestController extends Controller
             ->when($status !== '' && $status !== 'overdue', fn ($query) => $query->where('status', $status))
             ->when($code !== '', fn ($query) => $query->where('transaction_code', 'like', "%{$code}%"))
             ->latest()
-            ->paginate(10)
+            ->paginate(20)
             ->withQueryString();
 
         return view('admin.loan_requests.index', compact('borrowings', 'status', 'code'));

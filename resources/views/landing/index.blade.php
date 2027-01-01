@@ -4,39 +4,36 @@
 
 @if($browsing)
 @section('hero')
-<section class="overflow-hidden border-b border-line bg-white">
-    <div class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-        <h1 class="max-w-xl text-3xl leading-tight sm:text-4xl">Mau baca apa hari ini?</h1>
-        <p class="mt-2 max-w-xl text-muted">Cari bukunya di sini, ajukan pinjaman, lalu ambil di perpustakaan sekolah.</p>
-        <x-book-search :action="route('home')" :search="$search" :category-id="$categoryId" :categories="$categories" class="mt-4 max-w-3xl" />
-
-        @if($books->isNotEmpty())
-            {{-- Urutannya diacak tetap supaya warna kategori berselang-seling. Punggung buku mengulang katalog di bawahnya, jadi tidak perlu dibaca dua kali oleh pembaca layar. --}}
-            <div aria-hidden="true" class="mt-6 flex items-end gap-1 pt-4">
-                @foreach($books->getCollection()->sortBy(fn ($book) => $book->id * 7 % 12)->values() as $book)
-                    <a href="{{ route('landing.books.show', $book) }}" tabindex="-1" title="{{ $book->title }}"
-                        class="spine {{ \App\Support\BookCloth::color($book->category_id) }} {{ \App\Support\BookCloth::height($book) }} {{ $loop->index > 5 ? 'hidden md:flex' : 'flex' }} {{ ['flex-4', 'flex-3', 'flex-5'][$loop->index % 3] }} min-w-0 items-center justify-between rounded-t-sm pt-3 pb-2 text-white [writing-mode:vertical-rl]">
-                        <span class="truncate font-display text-sm font-bold">{{ $book->title }}</span>
-                        <span class="shrink-0 rounded-sm bg-white px-1 py-1 text-[0.6875rem] font-semibold text-ink [writing-mode:horizontal-tb]">{{ Str::afterLast($book->code, '-') }}</span>
-                    </a>
-                @endforeach
+<section class="overflow-hidden bg-hero text-white">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-end gap-x-12 gap-y-5 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div class="lg:pb-7">
+            <h1 class="text-3xl leading-none sm:text-4xl">Mau baca apa hari ini?</h1>
+            <p class="mt-2 max-w-md text-white/85">Cari bukunya di sini, ajukan pinjaman, lalu ambil di perpustakaan sekolah.</p>
+            <x-book-search :action="route('home')" :search="$search" class="mt-3" />
+        </div>
+        @if($popular->isNotEmpty())
+            <div>
+                <h2 class="text-base">Paling sering dipinjam</h2>
+                {{-- Bagian bawah sampul sengaja terpotong, seperti buku yang tersimpan di rak. --}}
+                <div class="mt-2 grid h-28 grid-cols-3 items-start gap-3 sm:h-32 sm:grid-cols-6 lg:h-32 lg:grid-cols-5">
+                    @foreach($popular as $book)
+                        <a href="{{ route('landing.books.show', $book) }}" aria-label="{{ $book->title }}" class="block transition-transform duration-200 hover:-translate-y-2 focus-visible:outline-due motion-reduce:transition-none {{ ['mt-4', 'mt-0', 'mt-9', 'mt-3', 'mt-7', 'mt-1'][$loop->index] }} {{ $loop->index > 2 ? 'hidden sm:block' : '' }} {{ $loop->index > 4 ? 'lg:hidden' : '' }}"><x-book-cover :book="$book" /></a>
+                    @endforeach
+                </div>
             </div>
         @endif
     </div>
-    <div class="h-2 bg-ink"></div>
 </section>
 @endsection
 @endif
 
 @section('content')
-@if($browsing)
-    <h2 class="text-xl">Baru di rak</h2>
-@else
-    <h1 class="text-2xl">Cari buku</h1>
-    <x-book-search :action="route('home')" :search="$search" :category-id="$categoryId" :categories="$categories" class="mt-4 max-w-3xl" />
-@endif
-
-<div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+@unless($browsing)
+    <h1 class="text-3xl">Cari buku</h1>
+    <x-book-search :action="route('home')" :search="$search" :category-id="$categoryId" class="mt-4" />
+@endunless
+<x-category-tabs :action="route('landing.books')" :search="$search" :category-id="$categoryId" :categories="$categories" @class(['mt-4' => ! $browsing]) />
+<div class="mt-5 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-8">
     @forelse($books as $book)
         <x-book-tile :book="$book" :href="route('landing.books.show', $book)" />
     @empty

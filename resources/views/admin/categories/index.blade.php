@@ -8,7 +8,7 @@
         <tbody>
         @forelse($categories as $category)
             <tr>
-                <td class="font-semibold"><span class="mr-2 inline-block size-3 rounded-xs {{ \App\Support\BookCloth::color($category->id) }}" aria-hidden="true"></span>{{ $category->name }}</td>
+                <td class="font-semibold"><span class="mr-2 inline-block size-3.5 rounded-full" style="background: {{ \App\Support\CoverArt::palette($category->id)[0] }}" aria-hidden="true"></span>{{ $category->name }}</td>
                 <td data-label="Deskripsi">{{ $category->description }}</td>
                 <td data-label="Status">{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</td>
                 <td><div class="flex justify-end gap-2">

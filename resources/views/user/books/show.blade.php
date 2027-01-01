@@ -2,19 +2,17 @@
 
 @section('content')
 <a href="{{ route('user.books.index') }}" class="link">Semua buku</a>
-<div class="mt-6 grid gap-8 sm:grid-cols-[11rem_1fr]">
-    <x-book-cover :book="$book" class="max-w-40 sm:max-w-none" />
+<div class="mt-4 grid gap-4 grid-cols-[6.5rem_1fr] sm:grid-cols-[10rem_1fr] sm:gap-7">
+    <x-book-cover :book="$book" />
     <div>
         <x-book-facts :book="$book">
-            @if($book->stock > 0)
-                <a href="{{ route('user.loans.create', ['book_id' => $book->id]) }}" class="btn btn-primary">Pinjam buku ini</a>
-            @endif
+            <x-book-actions :book="$book" :saved="$saved" :wait="$wait" />
         </x-book-facts>
     </div>
 </div>
 
 @if($canReview)
-    <form method="POST" action="{{ route('user.books.review', $book) }}" class="panel mt-8 max-w-2xl space-y-4 p-5">
+    <form method="POST" action="{{ route('user.books.review', $book) }}" class="panel mt-4 max-w-2xl space-y-4 p-5">
         @csrf
         <h2 class="text-xl">{{ $ownReview ? 'Ubah ulasan Anda' : 'Beri ulasan' }}</h2>
         <div>
@@ -30,5 +28,5 @@
     </form>
 @endif
 
-<x-book-reviews :book="$book" class="mt-8" />
+<x-book-reviews :book="$book" class="mt-5" />
 @endsection

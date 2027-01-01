@@ -26,7 +26,7 @@ class UserController extends Controller
             })
             ->when(in_array($role, ['admin', 'user'], true), fn ($query) => $query->where('role', $role))
             ->latest()
-            ->paginate(10)
+            ->paginate(20)
             ->withQueryString();
 
         return view('admin.users.index', compact('users', 'search', 'role'));

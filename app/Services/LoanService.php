@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Book;
+use App\Models\BookWait;
 use App\Models\Borrowing;
 use App\Models\BorrowingDetail;
 use App\Models\User;
@@ -13,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class LoanService
 {
-    public function __construct(private readonly TransactionCodeService $codes) {}
+    public function __construct(private readonly TransactionCodeService $codes, private readonly WaitingList $waitingList) {}
 
     /** @param  list<int>  $bookIds */
     public function request(User $member, array $bookIds, ?string $notes): Borrowing
@@ -32,17 +33,17 @@ class LoanService
 
             $titles = $books->pluck('title');
             if ($titles->unique()->count() !== $titles->count()) {
-                $this->fail('Dalam 1 pengajuan, Anda tidak boleh memilih judul buku yang sama.');
+                $this->fail('Satu pengajuan tidak boleh berisi judul yang sama.');
             }
 
             $active = $this->activeTitles($member);
             if ($titles->intersect($active)->isNotEmpty()) {
-                $this->fail('Anda masih memiliki pinjaman aktif dengan judul yang sama.');
+                $this->fail('Judul yang sama masih diajukan atau dipinjam.');
             }
 
             $limit = config('library.max_books');
             if ($active->count() + $titles->count() > $limit) {
-                $this->fail("Batas pinjam {$limit} buku. Saat ini Anda mengajukan atau meminjam {$active->count()} buku.");
+                $this->fail("Batas pinjam {$limit} buku. Yang sedang diajukan atau dipinjam: {$active->count()} buku.");
             }
 
             $code = $this->codes->generate();
@@ -58,11 +59,25 @@ class LoanService
                 'status' => 'pending',
                 'notes' => $notes,
             ]);
+            BookWait::query()->where('user_id', $member->id)->whereIn('book_id', $bookIds)->delete();
+
             foreach ($bookIds as $bookId) {
                 $loan->details()->create(['book_id' => $bookId, 'qty' => 1]);
             }
 
             return $loan;
+        });
+    }
+
+    /** Peminjaman langsung di meja petugas, dengan aturan yang sama seperti pengajuan. */
+    public function lendNow(User $member, Book $book, User $staff): Borrowing
+    {
+        return DB::transaction(function () use ($member, $book, $staff): Borrowing {
+            $loan = $this->request($member, [$book->id], null);
+            $loan->update(['status' => 'approved', 'approved_by' => $staff->id, 'approved_at' => now()]);
+            $this->handOver($loan);
+
+            return $loan->refresh();
         });
     }
 
@@ -89,13 +104,19 @@ class LoanService
 
     public function returnBooks(Borrowing $loan): Borrowing
     {
-        return $this->change($loan, 'borrowed', 'Hanya pinjaman yang sedang berjalan yang bisa dikembalikan.', function (Borrowing $loan): void {
+        $returned = $this->change($loan, 'borrowed', 'Hanya pinjaman yang sedang berjalan yang bisa dikembalikan.', function (Borrowing $loan): void {
             foreach ($loan->details as $detail) {
                 Book::query()->lockForUpdate()->findOrFail($detail->book_id)->increment('stock', $detail->qty);
             }
 
             $loan->update(['fine_amount' => $loan->currentFine(), 'status' => 'returned', 'returned_at' => now()]);
         });
+
+        foreach ($returned->details as $detail) {
+            $this->waitingList->notify($detail->book);
+        }
+
+        return $returned;
     }
 
     public function renew(Borrowing $loan): Borrowing
@@ -130,7 +151,7 @@ class LoanService
 
         return match (true) {
             (clone $loans)->overdue()->exists() => 'Kembalikan dulu buku yang terlambat sebelum meminjam atau memperpanjang.',
-            (clone $loans)->unpaidFine()->exists() => 'Lunasi dulu denda Anda di perpustakaan sebelum meminjam atau memperpanjang.',
+            (clone $loans)->unpaidFine()->exists() => 'Lunasi dulu denda di perpustakaan sebelum meminjam atau memperpanjang.',
             default => null,
         };
     }

@@ -29,11 +29,12 @@ class LandingController extends Controller
             ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
             ->latest()
             // simplePaginate lebih ringan karena tidak menjalankan total-count query.
-            ->simplePaginate(12)
+            ->simplePaginate(24)
             ->withQueryString();
 
         return view('landing.index', [
             'books' => $books,
+            'popular' => Book::query()->withCount('borrowingDetails')->orderByDesc('borrowing_details_count')->orderBy('id')->limit(6)->get(),
             'search' => $search,
             'categoryId' => $categoryId,
             'categories' => Cache::remember('landing_active_categories', now()->addMinutes(15), function () {

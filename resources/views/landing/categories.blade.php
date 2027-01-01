@@ -1,19 +1,15 @@
 @extends('layouts.guest', ['title' => 'Kategori'])
 
 @section('content')
-<h1 class="text-2xl">Kategori</h1>
-<ul class="mt-6 grid gap-3 sm:grid-cols-2">
+<h1 class="text-3xl">Kategori</h1>
+<ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
     @forelse($categories as $category)
+        @php([$base, , , $text] = \App\Support\CoverArt::palette($category->id))
         <li>
-            <a href="{{ route('landing.books', ['category_id' => $category->id]) }}" class="group flex h-full overflow-hidden rounded-md border border-line bg-white hover:border-ink/40">
-                <span class="{{ \App\Support\BookCloth::color($category->id) }} w-5 shrink-0" aria-hidden="true"></span>
-                <span class="flex flex-1 items-baseline justify-between gap-4 p-5">
-                    <span>
-                        <span class="block font-display text-xl font-bold group-hover:underline">{{ $category->name }}</span>
-                        @if($category->description)<span class="mt-1 block text-muted">{{ $category->description }}</span>@endif
-                    </span>
-                    <span class="shrink-0 font-semibold">{{ $category->books_count }} buku</span>
-                </span>
+            <a href="{{ route('landing.books', ['category_id' => $category->id]) }}" style="background: {{ $base }}; color: {{ $text }}" class="group relative block h-28 overflow-hidden rounded-xl p-4 sm:h-32">
+                <svg viewBox="0 70 120 90" class="absolute right-0 bottom-0 h-3/5" aria-hidden="true">@foreach(\App\Support\CoverArt::shapes($category->name, $category->id) as $shape)<path d="{{ $shape['path'] }}" fill="{{ $shape['color'] }}" />@endforeach</svg>
+                <span class="relative block font-display text-2xl leading-tight font-bold group-hover:underline">{{ $category->name }}</span>
+                <span class="relative block text-sm font-medium">{{ $category->books_count }} buku</span>
             </a>
         </li>
     @empty

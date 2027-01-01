@@ -1,7 +1,7 @@
 @props(['book'])
-<h1 class="text-2xl leading-tight sm:text-3xl">{{ $book->title }}</h1>
+<h1 class="text-3xl leading-none">{{ $book->title }}</h1>
 <p class="mt-1 text-muted">{{ $book->author ?: 'Pengarang tidak dicatat' }}</p>
-<p @class(['mt-3 font-semibold', 'text-cloth-green' => $book->stock > 0, 'text-cloth-red' => $book->stock < 1])>{{ $book->stock > 0 ? $book->stock.' buku tersedia' : 'Semua buku sedang dipinjam' }}</p>
+<p @class(['mt-3 font-semibold', 'text-brand-text' => $book->stock > 0, 'text-danger-text' => $book->stock < 1])>{{ $book->stock > 0 ? $book->stock.' buku tersedia' : 'Semua buku sedang dipinjam' }}</p>
 <div class="mt-3">{{ $slot }}</div>
 @if($book->description)<p class="mt-4 max-w-prose whitespace-pre-line leading-relaxed">{{ $book->description }}</p>@endif
 <dl class="mt-4 grid max-w-lg grid-cols-[7rem_1fr] gap-y-1 border-t border-line pt-4 text-sm">

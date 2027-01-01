@@ -16,7 +16,7 @@
         @endif
     </dl>
 </div>
-<h2 class="mt-5 mb-2 text-base">Buku</h2>
+<h2 class="mt-5 mb-2 text-lg">Buku</h2>
 <ul class="panel divide-y divide-line">
     @foreach($borrowing->details as $detail)
         <li class="flex items-center gap-3 px-4 py-2.5">

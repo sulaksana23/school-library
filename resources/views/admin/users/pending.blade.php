@@ -2,7 +2,7 @@
 
 @section('content')
 <form method="GET" class="flex max-w-sm gap-2"><input type="search" name="q" value="{{ $search }}" aria-label="Cari pengguna" class="field" placeholder="Nama atau email"><button class="btn">Cari</button></form>
-<h2 class="mt-5 mb-2 text-base">Menunggu persetujuan</h2>
+<h2 class="mt-5 mb-2 text-lg">Menunggu persetujuan</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Nama</th><th>Email</th><th>Mendaftar</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
@@ -19,7 +19,7 @@
     </table>
 </div>
 {{ $pendingUsers->links() }}
-<h2 class="mt-5 mb-2 text-base">Anggota aktif</h2>
+<h2 class="mt-5 mb-2 text-lg">Anggota aktif</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Nama</th><th>Email</th><th>Mendaftar</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
@@ -36,7 +36,7 @@
     </table>
 </div>
 {{ $activeUsers->links() }}
-<h2 class="mt-5 mb-2 text-base">Ditolak atau nonaktif</h2>
+<h2 class="mt-5 mb-2 text-lg">Ditolak atau nonaktif</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Nama</th><th>Email</th><th>Mendaftar</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
