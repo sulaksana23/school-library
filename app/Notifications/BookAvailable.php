@@ -24,6 +24,6 @@ class BookAvailable extends Notification
             ->line('Buku yang Anda tunggu, '.$this->book->title.', sudah bisa dipinjam.')
             ->line('Buku ini tidak disimpan khusus untuk Anda, jadi ajukan pinjaman secepatnya.')
             ->action('Pinjam buku ini', route('user.books.show', $this->book))
-            ->salutation('Salam, Perpustakaan');
+            ->salutation('Salam, '.config('library.name'));
     }
 }

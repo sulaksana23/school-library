@@ -9,7 +9,7 @@
         '' => [$links[0], ['admin.desk.index', 'Meja layanan', 'bi-upc-scan', 'admin.desk.*'], $links[2]],
         'Koleksi' => [$links[3], ['admin.categories.index', 'Kategori', 'bi-grid', 'admin.categories.*'], ['admin.reviews.index', 'Ulasan', 'bi-star', 'admin.reviews.*']],
         'Anggota' => [['admin.users.index', 'Pengguna', 'bi-people', ['admin.users.index', 'admin.users.create', 'admin.users.edit']], ['admin.users.pending', 'Persetujuan akun', 'bi-person-check', 'admin.users.pending']],
-        'Catatan' => [['admin.reports.index', 'Laporan', 'bi-bar-chart', 'admin.reports.*'], ['admin.transactions.index', 'Riwayat transaksi', 'bi-clock-history', 'admin.transactions.*']],
+        'Lainnya' => [['admin.reports.index', 'Laporan', 'bi-bar-chart', 'admin.reports.*'], ['admin.transactions.index', 'Riwayat transaksi', 'bi-clock-history', 'admin.transactions.*'], ['admin.settings.edit', 'Pengaturan', 'bi-gear', 'admin.settings.*']],
     ];
 @endphp
 <!doctype html>

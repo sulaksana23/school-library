@@ -21,6 +21,7 @@ class Book extends Model
         'description',
         'cover',
         'stock',
+        'pdf',
     ];
 
     public function category(): BelongsTo

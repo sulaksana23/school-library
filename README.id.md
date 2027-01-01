@@ -16,11 +16,15 @@ Aplikasi perpustakaan sekolah untuk mencari buku, mengajukan pinjaman, dan menca
 - Ajukan pinjaman, perpanjang satu kali, dan lihat riwayatnya.
 - Antre buku yang sedang habis. Urutan pertama dikabari lewat email dan di berandanya. Bukunya tidak disimpankan, dan setelah dua hari giliran pindah ke anggota berikutnya.
 - Simpan buku untuk dibaca nanti, dan beri ulasan setelah mengembalikan buku.
+- Baca buku dalam bentuk PDF, kalau perpustakaan berhak membagikannya.
 - Atur ulang kata sandi lewat email.
 
 **Untuk petugas**
 
 - **Meja layanan**: cari anggota, pindai atau ketik kode buku untuk meminjamkan, dan terima buku kembali di satu halaman.
+- **Label barcode**: cetak label di kertas A4, lalu pindai di meja layanan.
+- **Halaman pengaturan**: ubah nama perpustakaan, lama pinjam, batas buku, dan denda tanpa mengubah berkas.
+- Lampirkan PDF ke buku, maksimal 20 MB. Petugas harus menyatakan bahwa PDF itu boleh dibagikan, dan hanya akun aktif yang bisa membukanya.
 - Setujui akun dan pengajuan pinjaman, serta catat pembayaran denda.
 - Kelola buku, sampul, dan kategori. Impor CSV menyimpan semua baris atau tidak sama sekali.
 - Grafik peminjaman per waktu, kategori, dan buku, ditambah daftar buku terlambat dan denda. Laporan bisa dicetak atau diunduh sebagai CSV.
@@ -29,6 +33,8 @@ Aplikasi perpustakaan sekolah untuk mencari buku, mengajukan pinjaman, dan menca
 Tampilannya ringkas, nyaman di HP, dan punya mode terang dan gelap.
 
 ![Meja layanan](docs/images/service-desk.png)
+
+![Label buku dengan barcode](docs/images/book-labels.png)
 
 ![Beranda admin dengan grafik peminjaman](docs/images/admin-dashboard.png)
 
@@ -77,6 +83,16 @@ Buka `http://localhost:8091`, lalu masuk dengan akun contoh. Kata sandi ketigany
 
 `db:seed` juga mengisi 20 buku dan riwayat pinjaman setahun supaya grafiknya ada isinya. Semua itu hanya untuk mencoba. Jangan jalankan `db:seed` di server yang dipakai sungguhan.
 
+## Mulai dengan data sungguhan
+
+Lewati `db:seed`, lalu buat akun admin sendiri. Perintah ini akan menanyakan kata sandinya.
+
+```bash
+docker exec -it perpus-app php artisan library:admin email@sekolah.sch.id --name="Nama Petugas"
+```
+
+`docker-compose.yml` di sini untuk komputer sendiri. Di server publik, pakai `APP_ENV=production` dan `APP_DEBUG=false`, ganti kata sandi database, dan jalankan lewat HTTPS.
+
 ## Sampul buku
 
 Buku tanpa gambar mendapat sampul bermotif, dengan warna sesuai kategorinya. Untuk mengambil sampul asli dari Open Library:
@@ -121,10 +137,11 @@ flowchart LR
 
 ## Pengaturan
 
-Ubah di `.env`:
+Semua selain zona waktu bisa diubah petugas di halaman **Pengaturan**. Nilai di `.env` menjadi nilai awalnya:
 
 | Pengaturan | Bawaan | Arti |
 | --- | --- | --- |
+| `LIBRARY_NAME` | `Perpustakaan` | Nama di bagian atas dan di email |
 | `LIBRARY_LOAN_DAYS` | `7` | Lama pinjam (hari) |
 | `LIBRARY_MAX_BOOKS` | `5` | Batas buku per anggota |
 | `LIBRARY_RENEWAL_DAYS` | `7` | Tambahan hari saat diperpanjang |
@@ -161,7 +178,7 @@ Pengaturan dasarnya ada di `vercel.json` dan `api/index.php`, tetapi versi terba
 - Wajib diisi: `APP_KEY`, `APP_URL`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
 - Disarankan: `LOG_CHANNEL=stderr`, `CACHE_STORE=array`, `SESSION_DRIVER=cookie`, `QUEUE_CONNECTION=sync`.
 - Jalankan migrasi sendiri ke database produksi. Jangan taruh di proses build.
-- Berkas unggahan tidak bertahan di Vercel, jadi sampul dan foto perlu penyimpanan seperti S3.
+- Berkas unggahan tidak bertahan di Vercel, jadi sampul dan foto perlu penyimpanan seperti S3. PDF buku juga belum mendukungnya.
 - Pengingat dan antrean butuh jadwal harian yang menjalankan `library:remind`.
 
 ## Teknologi

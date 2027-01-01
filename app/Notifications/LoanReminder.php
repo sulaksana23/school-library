@@ -32,6 +32,6 @@ class LoanReminder extends Notification
             $mail->line('Denda sampai hari ini: Rp '.number_format($fine, 0, ',', '.'));
         }
 
-        return $mail->action('Lihat pinjaman', route('user.loans.show', $this->loan))->salutation('Salam, Perpustakaan');
+        return $mail->action('Lihat pinjaman', route('user.loans.show', $this->loan))->salutation('Salam, '.config('library.name'));
     }
 }

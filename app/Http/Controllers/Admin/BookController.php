@@ -10,6 +10,7 @@ use App\Services\WaitingList;
 use App\Support\Csv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -55,13 +56,14 @@ class BookController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'description' => ['nullable', 'string'],
             'cover' => ['nullable', 'image', 'max:2048'],
+            ...$this->pdfRules(),
         ]);
 
         if ($request->hasFile('cover')) {
             $validated['cover'] = $request->file('cover')->store('books', 'public');
         }
 
-        Book::query()->create($validated);
+        Book::query()->create($this->withPdf($request, $validated));
 
         return redirect()->route('admin.books.index')->with('success', 'Buku berhasil ditambahkan.');
     }
@@ -86,6 +88,7 @@ class BookController extends Controller
             'category_id' => ['nullable', 'exists:categories,id'],
             'description' => ['nullable', 'string'],
             'cover' => ['nullable', 'image', 'max:2048'],
+            ...$this->pdfRules(),
         ]);
 
         if ($request->hasFile('cover')) {
@@ -96,7 +99,7 @@ class BookController extends Controller
             $validated['cover'] = $request->file('cover')->store('books', 'public');
         }
 
-        $book->update($validated);
+        $book->update($this->withPdf($request, $validated, $book));
         $waitingList->notify($book);
 
         return redirect()->route('admin.books.index')->with('success', 'Buku berhasil diupdate.');
@@ -112,9 +115,54 @@ class BookController extends Controller
             Storage::disk('public')->delete($book->cover);
         }
 
+        $pdf = $book->pdf;
         $book->delete();
+        if ($pdf) {
+            Storage::disk('local')->delete($pdf);
+        }
 
         return back()->with('success', 'Buku berhasil dihapus.');
+    }
+
+    public function labels(Request $request): View
+    {
+        $search = trim($request->string('q')->toString());
+
+        return view('admin.books.labels', [
+            'search' => $search,
+            'copies' => min(20, max(1, $request->integer('copies', 1))),
+            'books' => Book::query()
+                ->when($search !== '', fn ($query) => $query->whereAny(['title', 'author', 'code'], 'like', "%{$search}%"))
+                ->orderBy('code')->paginate(60)->withQueryString(),
+        ]);
+    }
+
+    /** Batas unggahan mengikuti server, paling besar 20 MB. */
+    public static function pdfLimitKilobytes(): int
+    {
+        return (int) min(20480, UploadedFile::getMaxFilesize() / 1024);
+    }
+
+    private function pdfRules(): array
+    {
+        return [
+            'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.self::pdfLimitKilobytes()],
+            'pdf_allowed' => ['exclude_without:pdf', 'accepted'],
+            'remove_pdf' => ['nullable', 'boolean'],
+        ];
+    }
+
+    private function withPdf(Request $request, array $data, ?Book $book = null): array
+    {
+        unset($data['pdf'], $data['pdf_allowed'], $data['remove_pdf']);
+        if ($request->hasFile('pdf') || $request->boolean('remove_pdf')) {
+            if ($book?->pdf) {
+                Storage::disk('local')->delete($book->pdf);
+            }
+            $data['pdf'] = $request->hasFile('pdf') ? $request->file('pdf')->store('book-pdfs', 'local') : null;
+        }
+
+        return $data;
     }
 
     public function import(Request $request, BookImportService $importer): RedirectResponse

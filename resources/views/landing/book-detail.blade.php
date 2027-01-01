@@ -7,7 +7,7 @@
     <div>
         <x-book-facts :book="$book">
             @guest
-                <a href="{{ route('login') }}" class="btn btn-primary">Masuk untuk meminjam</a>
+                <a href="{{ route('login') }}" class="btn btn-primary">{{ $book->pdf ? 'Masuk untuk meminjam atau membaca PDF' : 'Masuk untuk meminjam' }}</a>
             @elseif(auth()->user()->role === 'user' && $book->stock > 0)
                 <a href="{{ route('user.loans.create', ['book_id' => $book->id]) }}" class="btn btn-primary">Pinjam buku ini</a>
             @endguest
