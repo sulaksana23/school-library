@@ -1,9 +1,9 @@
-@extends('layouts.admin', ['title' => 'Tambah Kategori'])
+@extends('layouts.admin', ['title' => 'Tambah kategori'])
 
 @section('content')
-<form method="POST" action="{{ route('admin.categories.store') }}" class="card card-body">
+<form method="POST" action="{{ route('admin.categories.store') }}" class="panel max-w-3xl p-4">
     @csrf
     @include('admin.categories.partials.form')
-    <button class="btn btn-primary">Simpan</button>
+    <div class="mt-4 flex gap-2"><button class="btn btn-primary">Simpan</button><a href="{{ route('admin.categories.index') }}" class="btn">Batal</a></div>
 </form>
 @endsection

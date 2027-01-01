@@ -1,18 +1,9 @@
-@extends('layouts.admin', ['title' => 'Tambah User'])
+@extends('layouts.admin', ['title' => 'Tambah pengguna'])
 
 @section('content')
-<div class="card">
-    <div class="card-header"><i class="bi bi-person-plus me-2"></i>Tambah User Baru</div>
-    <div class="card-body">
-        <form method="POST" action="{{ route('admin.users.store') }}" class="d-grid gap-3">
-            @csrf
-            @include('admin.users.partials.form')
-
-            <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
-                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Simpan</button>
-            </div>
-        </form>
-    </div>
-</div>
+<form method="POST" action="{{ route('admin.users.store') }}" class="panel max-w-3xl p-4">
+    @csrf
+    @include('admin.users.partials.form')
+    <div class="mt-4 flex gap-2"><button class="btn btn-primary">Simpan</button><a href="{{ route('admin.users.index') }}" class="btn">Batal</a></div>
+</form>
 @endsection

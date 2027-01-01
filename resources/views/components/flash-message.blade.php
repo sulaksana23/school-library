@@ -1,21 +1,11 @@
 @if(session('success'))
-    <div class="alert border-0 text-white" style="background: linear-gradient(135deg, #059669, #10b981); border-radius: 14px;">
-        {{ session('success') }}
-    </div>
+    <p role="status" class="mb-4 rounded-md border-l-4 border-cloth-green bg-white px-4 py-2.5 text-sm font-medium">{{ session('success') }}</p>
 @endif
-
-@if(session('error'))
-    <div class="alert border-0 text-white" style="background: linear-gradient(135deg, #dc2626, #ef4444); border-radius: 14px;">
-        {{ session('error') }}
-    </div>
-@endif
-
-@if($errors->any())
-    <div class="alert border-0 text-white" style="background: linear-gradient(135deg, #b91c1c, #ef4444); border-radius: 14px;">
-        <ul class="mb-0">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
+@if(session('error') || $errors->any())
+    <div role="alert" class="mb-4 rounded-md border-l-4 border-cloth-red bg-white px-4 py-2.5 text-sm font-medium text-cloth-red">
+        @if(session('error'))<p>{{ session('error') }}</p>@endif
+        @foreach($errors->all() as $error)
+            <p>{{ $error }}</p>
+        @endforeach
     </div>
 @endif

@@ -1,71 +1,52 @@
 @extends('layouts.admin', ['title' => 'Laporan'])
 
 @section('content')
-<form method="GET" class="d-flex flex-wrap align-items-end gap-2 mb-3">
-    <div><label class="form-label" for="from">Dari</label><input id="from" type="date" name="from" value="{{ $from }}" class="form-control"></div>
-    <div><label class="form-label" for="to">Sampai</label><input id="to" type="date" name="to" value="{{ $to }}" class="form-control"></div>
+<form method="GET" class="print:hidden flex flex-wrap items-end gap-2">
+    <div><label class="label" for="from">Dari</label><input id="from" type="date" name="from" value="{{ $from }}" class="field"></div>
+    <div><label class="label" for="to">Sampai</label><input id="to" type="date" name="to" value="{{ $to }}" class="field"></div>
     <button class="btn btn-primary">Tampilkan</button>
-    <a href="{{ route('admin.reports.export', ['from' => $from, 'to' => $to]) }}" class="btn btn-outline-secondary">Unduh CSV</a>
+    <a href="{{ route('admin.reports.export', ['from' => $from, 'to' => $to]) }}" class="btn">Unduh CSV</a>
+    <button type="button" class="btn" onclick="window.print()">Cetak</button>
 </form>
-
-<div class="row g-2 mb-3">
+<dl class="panel mt-4 grid grid-cols-2 gap-px overflow-hidden bg-line lg:grid-cols-4">
     @foreach($stats as $label => $value)
-        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">{{ $label }}</div><div class="fs-4 fw-bold">{{ $value }}</div></div></div></div>
+        <div class="bg-white px-4 py-3"><dt class="text-sm text-muted">{{ $label }}</dt><dd class="font-display text-xl font-bold">{{ $value }}</dd></div>
     @endforeach
+</dl>
+<div class="mt-3 grid gap-3 lg:grid-cols-2">
+    <x-column-chart :points="$trend" title="Buku dipinjam" class="lg:col-span-2" />
+    <x-bar-chart :rows="$popular" title="Buku paling sering dipinjam" />
+    <x-bar-chart :rows="$byCategory" title="Kategori yang dipinjam" />
 </div>
-
-<div class="card mb-3">
-    <div class="card-header">Buku paling sering dipinjam</div>
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Judul</th><th>Pengarang</th><th class="text-end">Dipinjam</th></tr></thead>
-            <tbody>
-            @forelse($popular as $row)
-                <tr><td>{{ $row->title }}</td><td>{{ $row->author ?: '-' }}</td><td class="text-end">{{ $row->total }}</td></tr>
-            @empty
-                <tr><td colspan="3" class="text-center text-muted">Tidak ada peminjaman pada periode ini.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+<h2 class="mt-5 mb-2 text-base">Terlambat dan belum kembali</h2>
+<div class="panel relative overflow-x-auto">
+    <table class="data">
+        <thead><tr><th>Anggota</th><th>Kontak</th><th>Buku</th><th>Batas kembali</th><th>Terlambat</th><th class="text-right">Denda</th></tr></thead>
+        <tbody>
+        @forelse($overdue as $loan)
+            <tr>
+                <td><a href="{{ route('admin.loan_requests.show', $loan) }}" class="link">{{ $loan->user?->name }}</a></td><td data-label="Kontak">{{ $loan->user?->phone ?: $loan->user?->email }}</td>
+                <td data-label="Buku">{{ $loan->details->map(fn ($detail) => $detail->book?->title)->implode(', ') }}</td>
+                <td data-label="Batas kembali" class="whitespace-nowrap">{{ $loan->return_date->format('d-m-Y') }}</td><td data-label="Terlambat" class="whitespace-nowrap">{{ $loan->lateDays() }} hari</td>
+                <td data-label="Denda" class="text-right whitespace-nowrap">Rp {{ number_format($loan->currentFine(), 0, ',', '.') }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="6" class="text-muted">Tidak ada buku yang terlambat.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
-
-<div class="card mb-3">
-    <div class="card-header">Belum dikembalikan dan terlambat</div>
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Anggota</th><th>Kontak</th><th>Buku</th><th>Batas kembali</th><th>Terlambat</th><th class="text-end">Denda</th></tr></thead>
-            <tbody>
-            @forelse($overdue as $loan)
-                <tr>
-                    <td><a href="{{ route('admin.loan_requests.show', $loan) }}">{{ $loan->user?->name }}</a></td>
-                    <td>{{ $loan->user?->phone ?: $loan->user?->email }}</td>
-                    <td>{{ $loan->details->map(fn ($detail) => $detail->book?->title)->implode(', ') }}</td>
-                    <td>{{ $loan->return_date->format('d-m-Y') }}</td>
-                    <td>{{ $loan->lateDays() }} hari</td>
-                    <td class="text-end">Rp {{ number_format($loan->currentFine(), 0, ',', '.') }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="6" class="text-center text-muted">Tidak ada buku yang terlambat.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<div class="card">
-    <div class="card-header">Denda yang belum dibayar</div>
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Kode</th><th>Anggota</th><th class="text-end">Denda</th></tr></thead>
-            <tbody>
-            @forelse($unpaid as $loan)
-                <tr><td><a href="{{ route('admin.loan_requests.show', $loan) }}">{{ $loan->transaction_code }}</a></td><td>{{ $loan->user?->name }}</td><td class="text-end">Rp {{ number_format($loan->fine_amount, 0, ',', '.') }}</td></tr>
-            @empty
-                <tr><td colspan="3" class="text-center text-muted">Semua denda sudah dibayar.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+<h2 class="mt-5 mb-2 text-base">Denda yang belum dibayar</h2>
+<div class="panel relative overflow-x-auto">
+    <table class="data">
+        <thead><tr><th>Kode</th><th>Anggota</th><th class="text-right">Denda</th></tr></thead>
+        <tbody>
+        @forelse($unpaid as $loan)
+            <tr><td><a href="{{ route('admin.loan_requests.show', $loan) }}" class="link">{{ $loan->transaction_code }}</a></td><td data-label="Anggota">{{ $loan->user?->name }}</td><td data-label="Denda" class="text-right whitespace-nowrap">Rp {{ number_format($loan->fine_amount, 0, ',', '.') }}</td></tr>
+        @empty
+            <tr><td colspan="3" class="text-muted">Semua denda sudah dibayar.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
 @endsection

@@ -1,67 +1,47 @@
-@extends('layouts.guest', ['title' => 'Landing Page'])
+@extends('layouts.guest', ['title' => 'Cari buku'])
+
+@php($browsing = $search === '' && $categoryId < 1 && $books->onFirstPage())
+
+@if($browsing)
+@section('hero')
+<section class="overflow-hidden border-b border-line bg-white">
+    <div class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+        <h1 class="max-w-xl text-3xl leading-tight sm:text-4xl">Mau baca apa hari ini?</h1>
+        <p class="mt-2 max-w-xl text-muted">Cari bukunya di sini, ajukan pinjaman, lalu ambil di perpustakaan sekolah.</p>
+        <x-book-search :action="route('home')" :search="$search" :category-id="$categoryId" :categories="$categories" class="mt-4 max-w-3xl" />
+
+        @if($books->isNotEmpty())
+            {{-- Urutannya diacak tetap supaya warna kategori berselang-seling. Punggung buku mengulang katalog di bawahnya, jadi tidak perlu dibaca dua kali oleh pembaca layar. --}}
+            <div aria-hidden="true" class="mt-6 flex items-end gap-1 pt-4">
+                @foreach($books->getCollection()->sortBy(fn ($book) => $book->id * 7 % 12)->values() as $book)
+                    <a href="{{ route('landing.books.show', $book) }}" tabindex="-1" title="{{ $book->title }}"
+                        class="spine {{ \App\Support\BookCloth::color($book->category_id) }} {{ \App\Support\BookCloth::height($book) }} {{ $loop->index > 5 ? 'hidden md:flex' : 'flex' }} {{ ['flex-4', 'flex-3', 'flex-5'][$loop->index % 3] }} min-w-0 items-center justify-between rounded-t-sm pt-3 pb-2 text-white [writing-mode:vertical-rl]">
+                        <span class="truncate font-display text-sm font-bold">{{ $book->title }}</span>
+                        <span class="shrink-0 rounded-sm bg-white px-1 py-1 text-[0.6875rem] font-semibold text-ink [writing-mode:horizontal-tb]">{{ Str::afterLast($book->code, '-') }}</span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </div>
+    <div class="h-2 bg-ink"></div>
+</section>
+@endsection
+@endif
 
 @section('content')
-<div class="mb-2 p-3 rounded-4 text-white" style="background: linear-gradient(120deg, #0f766e, #0ea5a4 65%, #0891b2);">
-    <h1 class="h5 fw-bold mb-1"><i class="bi bi-stars me-2"></i>Sistem Perpustakaan Digital</h1>
-    <p class="mb-0 opacity-75 small">Cari buku cepat berdasarkan judul, kategori, kode, atau pengarang.</p>
-</div>
+@if($browsing)
+    <h2 class="text-xl">Baru di rak</h2>
+@else
+    <h1 class="text-2xl">Cari buku</h1>
+    <x-book-search :action="route('home')" :search="$search" :category-id="$categoryId" :categories="$categories" class="mt-4 max-w-3xl" />
+@endif
 
-<form method="GET" class="card p-2 mb-2">
-    <div class="row g-1 align-items-center">
-        <div class="col-12 col-lg-6">
-            <input type="text" name="q" value="{{ $search }}" class="form-control" style="min-height: 38px;" placeholder="Cari judul / kode / pengarang">
-        </div>
-        <div class="col-12 col-md-7 col-lg-4">
-            <select name="category_id" class="form-select" style="min-height: 38px;">
-                <option value="">Semua Kategori</option>
-                @foreach($categories as $category)
-                    <option value="{{ $category->id }}" @selected((int)$categoryId === $category->id)>{{ $category->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-12 col-md-5 col-lg-2 d-grid">
-            <button class="btn btn-primary" style="min-height: 38px;" type="submit"><i class="bi bi-search me-1"></i>Cari</button>
-        </div>
-    </div>
-</form>
-
-<div class="row g-2">
+<div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
     @forelse($books as $book)
-        <div class="col-sm-6 col-lg-3">
-            <div class="card h-100">
-                @if($book->cover)
-                    <img loading="lazy" src="{{ asset('storage/'.$book->cover) }}" class="card-img-top" alt="{{ $book->title }}" style="height: 130px; object-fit: cover;">
-                @else
-                    <div class="d-flex align-items-center justify-content-center text-secondary small" style="height: 130px; background: linear-gradient(135deg, #ecfeff, #dbeafe);">
-                        <span class="fw-semibold">No Cover</span>
-                    </div>
-                @endif
-                <div class="card-body p-2">
-                    <h6 class="card-title fw-bold mb-0 text-truncate">{{ $book->title }}</h6>
-                    <p class="small text-muted mb-0 text-truncate">{{ $book->author ?: '-' }}</p>
-                    <p class="small mb-0 text-truncate">Kode: {{ $book->code ?: '-' }}</p>
-                    <p class="small mb-1 text-truncate">Kategori: {{ $book->category?->name ?: '-' }}</p>
-                    @if($book->ratings_avg_rating)<p class="small text-muted mb-2"><i class="bi bi-star-fill text-warning me-1"></i>{{ number_format($book->ratings_avg_rating, 1, ',') }} dari 5</p>@endif
-                    <span class="badge {{ $book->stock > 0 ? 'text-bg-success' : 'text-bg-danger' }} mb-1"><i class="bi bi-box-seam me-1"></i>{{ $book->stock }}</span>
-                    <div class="d-flex gap-1">
-                        <a href="{{ route('landing.books.show', $book) }}" class="btn btn-sm btn-outline-secondary flex-fill text-center"><i class="bi bi-eye me-1"></i>Detail</a>
-                        @guest
-                            <a href="{{ route('login') }}" class="btn btn-sm btn-primary flex-fill text-center"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
-                        @else
-                            <a href="{{ route('user.loans.create', ['book_id' => $book->id]) }}" class="btn btn-sm btn-primary flex-fill text-center"><i class="bi bi-journal-arrow-up me-1"></i>Pinjam</a>
-                        @endguest
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-book-tile :book="$book" :href="route('landing.books.show', $book)" />
     @empty
-        <div class="col-12">
-            <div class="alert alert-info">Buku belum tersedia.</div>
-        </div>
+        <p class="col-span-full text-muted">Tidak ada buku yang cocok. Coba kata lain atau pilih semua kategori.</p>
     @endforelse
 </div>
-
-<div class="mt-2">
-    {{ $books->links() }}
-</div>
+{{ $books->links() }}
 @endsection

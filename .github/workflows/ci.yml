@@ -43,9 +43,13 @@ jobs:
               env:
                   DB_CONNECTION: mysql
                   DB_HOST: 127.0.0.1
+                  DB_PORT: 3306
                   DB_DATABASE: perpus_test
                   DB_USERNAME: root
                   DB_PASSWORD: ci-only
+
+            - name: Build the interface
+              run: npm ci && npm run build
 
             - name: Check for known vulnerabilities
               run: composer audit --locked --no-dev

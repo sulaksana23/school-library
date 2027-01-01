@@ -1,43 +1,43 @@
-<div class="row g-3">
-    <div class="col-md-4">
-        <label class="form-label">Kode Buku</label>
-        <input type="text" name="code" class="form-control" value="{{ old('code', $book->code ?? '') }}" required>
+<div class="grid gap-3 sm:grid-cols-6">
+    <div class="sm:col-span-2">
+        <label class="label" for="code">Kode buku</label>
+        <input type="text" id="code" name="code" class="field" value="{{ old('code', $book->code ?? '') }}" required>
     </div>
-    <div class="col-md-8">
-        <label class="form-label">Judul</label>
-        <input type="text" name="title" class="form-control" value="{{ old('title', $book->title ?? '') }}" required>
+    <div class="sm:col-span-4">
+        <label class="label" for="title">Judul</label>
+        <input type="text" id="title" name="title" class="field" value="{{ old('title', $book->title ?? '') }}" required>
     </div>
-    <div class="col-md-6">
-        <label class="form-label">Pengarang</label>
-        <input type="text" name="author" class="form-control" value="{{ old('author', $book->author ?? '') }}">
+    <div class="sm:col-span-3">
+        <label class="label" for="author">Pengarang</label>
+        <input type="text" id="author" name="author" class="field" value="{{ old('author', $book->author ?? '') }}">
     </div>
-    <div class="col-md-6">
-        <label class="form-label">Penerbit</label>
-        <input type="text" name="publisher" class="form-control" value="{{ old('publisher', $book->publisher ?? '') }}">
+    <div class="sm:col-span-3">
+        <label class="label" for="publisher">Penerbit</label>
+        <input type="text" id="publisher" name="publisher" class="field" value="{{ old('publisher', $book->publisher ?? '') }}">
     </div>
-    <div class="col-md-3">
-        <label class="form-label">Tahun</label>
-        <input type="number" name="year" class="form-control" value="{{ old('year', $book->year ?? '') }}">
+    <div class="sm:col-span-1">
+        <label class="label" for="year">Tahun</label>
+        <input type="number" id="year" name="year" class="field" value="{{ old('year', $book->year ?? '') }}">
     </div>
-    <div class="col-md-3">
-        <label class="form-label">Stok</label>
-        <input type="number" name="stock" min="0" class="form-control" value="{{ old('stock', $book->stock ?? 0) }}" required>
+    <div class="sm:col-span-1">
+        <label class="label" for="stock">Stok</label>
+        <input type="number" id="stock" name="stock" min="0" class="field" value="{{ old('stock', $book->stock ?? 0) }}" required>
     </div>
-    <div class="col-md-6">
-        <label class="form-label">Kategori</label>
-        <select name="category_id" class="form-select">
-            <option value="">Pilih Kategori</option>
+    <div class="sm:col-span-3">
+        <label class="label" for="category_id">Kategori</label>
+        <select id="category_id" name="category_id" class="field">
+            <option value="">Pilih kategori</option>
             @foreach($categories as $category)
                 <option value="{{ $category->id }}" @selected((int)old('category_id', $book->category_id ?? 0) === $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
     </div>
-    <div class="col-md-12">
-        <label class="form-label">Cover</label>
-        <input type="file" name="cover" class="form-control">
+    <div class="sm:col-span-6">
+        <label class="label" for="cover">Gambar sampul, maksimal 2 MB</label>
+        <input type="file" id="cover" name="cover" class="field">
     </div>
-    <div class="col-md-12">
-        <label class="form-label">Deskripsi</label>
-        <textarea name="description" rows="3" class="form-control">{{ old('description', $book->description ?? '') }}</textarea>
+    <div class="sm:col-span-6">
+        <label class="label" for="description">Deskripsi</label>
+        <textarea id="description" name="description" rows="3" class="field">{{ old('description', $book->description ?? '') }}</textarea>
     </div>
 </div>

@@ -1,36 +1,25 @@
-@extends('layouts.guest', ['title' => 'Login'])
+@extends('layouts.guest', ['title' => 'Masuk'])
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="alert alert-info border-0 shadow-sm mb-3" style="border-radius: 16px; background: linear-gradient(135deg, #dff7f3, #e8f0ff); color: #0f172a;">
-            <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Akun demo</div>
-            <div class="small">
-                Admin: <strong>admin@example.com</strong> / <strong>password123</strong><br>
-                Alternatif admin: <strong>admin@perpus.test</strong> / <strong>password123</strong><br>
-                User aktif: <strong>user@perpus.test</strong> / <strong>password123</strong>
-            </div>
+<div class="mx-auto max-w-md py-4">
+    <h1 class="text-2xl">Masuk</h1>
+    <p class="mt-2 text-muted">Untuk meminjam buku dan melihat pinjaman Anda.</p>
+    <form method="POST" action="{{ route('login.attempt') }}" class="panel mt-6 space-y-4 p-5">
+        @csrf
+        <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" class="field" required autofocus></div>
+        <div><label class="label" for="password">Kata sandi</label><input id="password" type="password" name="password" autocomplete="current-password" class="field" required></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <label class="flex items-center gap-2"><input type="checkbox" name="remember" value="1" class="size-4 accent-stamp"> Ingat saya</label>
+            <a href="{{ route('password.request') }}" class="link">Lupa kata sandi?</a>
         </div>
-
-        <div class="card">
-            <div class="card-body">
-                <h5 class="mb-1 fw-bold">Login</h5>
-                <p class="text-muted small mb-3">Masuk untuk mengakses fitur peminjaman buku.</p>
-                <form method="POST" action="{{ route('login.attempt') }}" class="d-grid gap-3">
-                    @csrf
-                    <div>
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" value="{{ old('email', 'admin@example.com') }}" class="form-control" required>
-                    </div>
-                    <div>
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Masuk</button>
-                </form>
-                <small class="text-muted d-block mt-2">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></small>
-            </div>
+        <button class="btn btn-primary w-full">Masuk</button>
+    </form>
+    <p class="mt-4">Belum punya akun? <a href="{{ route('register') }}" class="link">Daftar</a></p>
+    @if(app()->isLocal())
+        <div class="mt-6 rounded-md bg-due/25 p-4 text-sm">
+            <p class="font-semibold">Akun contoh, hanya tampil di komputer pengembangan</p>
+            <p class="mt-1">Admin: admin@perpus.test<br>Anggota: user@perpus.test<br>Kata sandi: password123</p>
         </div>
-    </div>
+    @endif
 </div>
 @endsection

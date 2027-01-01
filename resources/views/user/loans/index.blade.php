@@ -1,45 +1,24 @@
-@extends('layouts.user', ['title' => 'Riwayat Peminjaman'])
+@extends('layouts.user', ['title' => 'Pinjaman saya'])
 
 @section('content')
-<div class="d-flex justify-content-end mb-3">
-    <a href="{{ route('user.loans.create') }}" class="btn btn-primary"><i class="bi bi-journal-plus me-1"></i>Ajukan Peminjaman</a>
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl">Pinjaman saya</h1>
+    <a href="{{ route('user.loans.create') }}" class="btn btn-primary">Ajukan pinjaman</a>
 </div>
-
-<div class="card">
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Kode Transaksi</th><th>Tgl Pinjam</th><th>Batas Kembali</th><th>Jumlah Buku</th><th>Status</th><th>Aksi</th></tr></thead>
-            <tbody>
-            @forelse($borrowings as $item)
-                <tr>
-                    <td>{{ $item->transaction_code }}</td>
-                    <td>{{ $item->borrow_date?->format('d-m-Y') }}</td>
-                    <td>{{ $item->return_date?->format('d-m-Y') }}</td>
-                    <td>{{ $item->details->count() }}</td>
-                    <td><x-loan-status :loan="$item" /></td>
-                    <td class="d-flex flex-wrap gap-1">
-                        <a href="{{ route('user.loans.show', $item) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Detail</a>
-                        @if($item->status === 'pending')
-                            <form method="POST" action="{{ route('user.loans.destroy', $item) }}" onsubmit="return confirm('Batalkan pengajuan ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Batalkan</button>
-                            </form>
-                        @endif
-                        @if($item->canRenew())
-                            <form method="POST" action="{{ route('user.loans.renew', $item) }}">
-                                @csrf
-                                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Perpanjang {{ config('library.renewal_days') }} hari</button>
-                            </form>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="6" class="text-center text-muted">Belum ada riwayat.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
-<div class="mt-3">{{ $borrowings->links() }}</div>
+<ul class="panel mt-6 divide-y divide-line">
+    @forelse($borrowings as $item)
+        <li class="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+            <div class="min-w-0 flex-1 basis-64">
+                <a href="{{ route('user.loans.show', $item) }}" class="font-semibold hover:underline">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') ?: 'Lihat pinjaman' }}</a>
+                <p class="mt-0.5 text-sm text-muted">{{ $item->transaction_code }}</p>
+            </div>
+            <p class="text-sm">{{ $item->status === 'borrowed' ? 'Kembalikan sebelum' : 'Batas kembali' }} <strong>{{ $item->return_date?->format('d-m-Y') }}</strong></p>
+            <x-loan-status :loan="$item" />
+            <div class="flex gap-2 empty:hidden"><x-member-loan-actions :loan="$item" /></div>
+        </li>
+    @empty
+        <li class="px-4 py-5 text-muted">Belum ada pinjaman.</li>
+    @endforelse
+</ul>
+{{ $borrowings->links() }}
 @endsection

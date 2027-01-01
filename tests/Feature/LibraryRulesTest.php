@@ -7,9 +7,12 @@ use App\Models\Borrowing;
 use App\Models\Rating;
 use App\Models\User;
 use App\Notifications\LoanReminder;
+use App\Services\LoanStatistics;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -212,5 +215,58 @@ class LibraryRulesTest extends TestCase
         }
         $this->post(route('login.attempt'), ['email' => 'a@perpus.test', 'password' => 'salah'])->assertTooManyRequests();
         $this->post(route('login.attempt'), ['email' => $this->member->email, 'password' => 'password'])->assertRedirect(route('user.dashboard'));
+    }
+
+    public function test_statistics_count_handed_over_books_and_fill_empty_periods(): void
+    {
+        $this->travelTo('2027-01-15 05:00:00');
+        $this->loan(['borrow_date' => '2026-12-31', 'status' => 'returned']);
+        $this->loan(['borrow_date' => '2027-01-10']);
+        $this->loan(['borrow_date' => '2027-01-10', 'status' => 'pending']);
+
+        $statistics = app(LoanStatistics::class);
+        $months = $statistics->trend(Carbon::parse('2026-02-01'), Carbon::parse('2027-01-15'));
+        $this->assertCount(12, $months);
+        $this->assertSame([0, 1, 1], $months->pluck('value')->slice(-3)->values()->all());
+        $days = $statistics->trend(Carbon::parse('2027-01-09'), Carbon::parse('2027-01-11'));
+        $this->assertSame([0, 1, 0], $days->pluck('value')->all());
+        $this->assertSame(2, $statistics->categories(Carbon::parse('2026-02-01'), Carbon::parse('2027-01-15'))->sole()['value']);
+
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Januari 2027');
+    }
+
+    public function test_member_resets_a_forgotten_password(): void
+    {
+        Notification::fake();
+        $this->post(route('password.email'), ['email' => 'tidak-ada@perpus.test'])->assertSessionHas('success');
+        Notification::assertNothingSent();
+        $this->post(route('password.email'), ['email' => $this->member->email])->assertSessionHas('success');
+        $token = '';
+        Notification::assertSentTo($this->member, ResetPassword::class, function (ResetPassword $mail) use (&$token) {
+            $token = $mail->token;
+
+            return str_contains((string) $mail->toMail($this->member)->render(), 'Buat kata sandi baru');
+        });
+        $new = ['email' => $this->member->email, 'password' => 'sandi-baru-1', 'password_confirmation' => 'sandi-baru-1'];
+        $this->get(route('password.reset', $token))->assertOk();
+        $this->post(route('password.update'), $new + ['token' => 'salah'])->assertSessionHasErrors('email');
+        $this->post(route('password.update'), $new + ['token' => $token])->assertRedirect(route('login'));
+        $this->post(route('login.attempt'), ['email' => $this->member->email, 'password' => 'sandi-baru-1'])->assertRedirect(route('user.dashboard'));
+    }
+
+    public function test_messages_and_error_pages_are_in_indonesian(): void
+    {
+        $this->post(route('register.store'), [])->assertSessionHasErrors(['name' => 'Nama wajib diisi.']);
+        $this->get('/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
+    }
+
+    public function test_sample_data_fills_the_charts_once(): void
+    {
+        $this->seed();
+        $count = Borrowing::query()->count();
+        $this->seed();
+        $this->assertSame($count, Borrowing::query()->count());
+        $this->assertSame(0, Borrowing::query()->whereDate('borrow_date', '>', Borrowing::today())->orWhereDate('returned_at', '>', Borrowing::today())->count());
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->assertDontSee('Tidak ada peminjaman');
     }
 }

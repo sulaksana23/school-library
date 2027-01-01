@@ -1,0 +1,1 @@
+<x-error-page title="Halaman ini tidak bisa dibuka">{{ $exception->getMessage() && ! Str::startsWith($exception->getMessage(), 'This action') ? $exception->getMessage() : 'Akun Anda tidak punya akses ke halaman ini.' }}</x-error-page>
