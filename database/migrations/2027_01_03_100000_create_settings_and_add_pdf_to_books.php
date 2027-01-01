@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('settings', function (Blueprint $table): void {
+            $table->string('key', 50)->primary();
+            $table->string('value');
+        });
+        Schema::table('books', fn (Blueprint $table) => $table->string('pdf')->nullable());
+    }
+
+    public function down(): void
+    {
+        Schema::table('books', fn (Blueprint $table) => $table->dropColumn('pdf'));
+        Schema::dropIfExists('settings');
+    }
+};

@@ -3,7 +3,7 @@
 @section('content')
 <div class="mb-3 flex flex-wrap justify-between gap-2">
     <form method="GET" class="flex w-full gap-2 sm:w-80"><input type="search" name="q" value="{{ $search }}" aria-label="Cari buku" class="field" placeholder="Judul, pengarang, atau kode"><button class="btn">Cari</button></form>
-    <div class="flex gap-2"><a href="{{ route('admin.books.export') }}" class="btn">Ekspor CSV</a><a href="{{ route('admin.books.create') }}" class="btn btn-primary">Tambah buku</a></div>
+    <div class="flex flex-wrap gap-2"><a href="{{ route('admin.books.labels', array_filter(['q' => $search])) }}" class="btn">Cetak label</a><a href="{{ route('admin.books.export') }}" class="btn">Ekspor CSV</a><a href="{{ route('admin.books.create') }}" class="btn btn-primary">Tambah buku</a></div>
 </div>
 <details class="panel mb-3 px-4 py-2.5 text-sm" @if($errors->has('file')) open @endif>
     <summary class="font-semibold">Impor buku dari CSV</summary>

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Nilai selain zona waktu bisa diganti petugas di halaman Pengaturan.
+    'name' => env('LIBRARY_NAME', 'Perpustakaan'),
+
     // Tanggal pinjam dan jatuh tempo mengikuti zona waktu perpustakaan; waktu lain tetap UTC.
     'timezone' => env('LIBRARY_TIMEZONE', 'Asia/Jakarta'),
 

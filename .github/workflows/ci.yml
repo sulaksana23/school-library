@@ -53,3 +53,26 @@ jobs:
 
             - name: Check for known vulnerabilities
               run: composer audit --locked --no-dev
+
+    install:
+        name: Docker install
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Follow the install steps in the README
+              run: |
+                  awk '/^cp \.env\.example/ {on=1} /^```/ {if (on) exit} on' README.md > /tmp/install.sh
+                  test "$(wc -l < /tmp/install.sh)" -ge 8
+                  bash -ex /tmp/install.sh
+
+            - name: Open the app
+              run: |
+                  curl -sf --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8091/ | grep -q 'Laskar Pelangi'
+                  docker exec perpus-app php artisan library:remind
+                  docker compose ps
+
+            - name: Show the logs
+              if: failure()
+              run: docker compose logs --tail=60

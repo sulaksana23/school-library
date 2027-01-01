@@ -37,6 +37,14 @@
         <input type="file" id="cover" name="cover" class="field">
     </div>
     <div class="sm:col-span-6">
+        <label class="label" for="pdf">PDF untuk dibaca anggota, maksimal {{ intdiv(\App\Http\Controllers\Admin\BookController::pdfLimitKilobytes(), 1024) }} MB (boleh kosong)</label>
+        <input type="file" id="pdf" name="pdf" accept="application/pdf" class="field">
+        <label class="mt-2 flex items-start gap-2 text-sm"><input type="checkbox" name="pdf_allowed" value="1" class="mt-0.5 size-4 shrink-0 accent-brand"> Buku ini bebas hak cipta, atau kami punya izin membagikannya.</label>
+        @if($book->pdf ?? null)
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"><a href="{{ route('books.pdf', $book) }}" target="_blank" rel="noopener" class="link">Lihat PDF sekarang</a><label class="flex items-center gap-2"><input type="checkbox" name="remove_pdf" value="1" class="size-4 accent-brand"> Hapus PDF ini</label></div>
+        @endif
+    </div>
+    <div class="sm:col-span-6">
         <label class="label" for="description">Deskripsi</label>
         <textarea id="description" name="description" rows="3" class="field">{{ old('description', $book->description ?? '') }}</textarea>
     </div>

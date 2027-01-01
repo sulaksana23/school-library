@@ -7,10 +7,12 @@ use App\Http\Controllers\Admin\DeskController as AdminDeskController;
 use App\Http\Controllers\Admin\LoanRequestController as AdminLoanRequestController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookPdfController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\User\BookController as UserBookController;
@@ -48,11 +50,14 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
             : redirect()->route('user.dashboard');
     })->name('dashboard');
 
+    Route::get('/books/{book}/pdf', BookPdfController::class)->name('books.pdf');
+
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): void {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/books/export', [AdminBookController::class, 'export'])->name('books.export');
         Route::get('/books/import-template', [AdminBookController::class, 'importTemplate'])->name('books.import_template');
+        Route::get('/books/labels', [AdminBookController::class, 'labels'])->name('books.labels');
         Route::post('/books/import', [AdminBookController::class, 'import'])->name('books.import');
         Route::resource('books', AdminBookController::class)->except(['show']);
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
@@ -74,6 +79,9 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
 
         Route::get('/desk', [AdminDeskController::class, 'index'])->name('desk.index');
         Route::post('/desk', [AdminDeskController::class, 'lend'])->name('desk.lend');
+
+        Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
 
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');

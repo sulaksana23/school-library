@@ -14,11 +14,15 @@ A school library app for browsing books, requesting loans and tracking returns. 
 - Request loans, renew them once and follow the loan history.
 - Join a waiting list for a book that is out. The next in line gets an email and a notice on their home page. The copy is not held for them, and after two days the next member is told.
 - Save books for later, and review books they have returned.
+- Read a book as a PDF when the library has the right to share it.
 - Reset a forgotten password by email.
 
 **For library staff**
 
 - **Service desk**: find a member, scan or type a book code to lend it, and take books back on one page.
+- **Barcode labels**: print Code 128 labels on A4 and scan them at the service desk.
+- **Settings page**: change the library name, loan length, limits and fines without editing files.
+- Attach a PDF to a book, up to 20 MB. Staff must confirm that the library may share it, and only active accounts can open it.
 - Approve accounts and loan requests, and record fine payments.
 - Manage books, covers and categories. CSV import adds every row or none.
 - Charts of loans over time, by category and by book, plus overdue loans and unpaid fines. Reports can be printed or downloaded as CSV.
@@ -29,6 +33,8 @@ The layout is compact, works on phones, and has a light and a dark theme.
 ![Catalogue with search, categories and book covers](docs/images/catalogue.png)
 
 ![Service desk with a member's loans](docs/images/service-desk.png)
+
+![Printable book labels with barcodes](docs/images/book-labels.png)
 
 ![Admin dashboard with loan charts](docs/images/admin-dashboard.png)
 
@@ -72,6 +78,16 @@ Open `http://localhost:8091` and sign in with a sample account. The password is 
 
 Seeding also adds 20 books and a year of sample loans, so the charts have data. All of it is for local use only. Don't run `db:seed` on a public server.
 
+## Starting with real data
+
+Skip `db:seed` and create your own admin instead. The command asks for a password.
+
+```bash
+docker exec -it perpus-app php artisan library:admin you@example.com --name="Your Name"
+```
+
+The included `docker-compose.yml` is for local use. On a public server set `APP_ENV=production` and `APP_DEBUG=false`, change the database passwords and serve the app over HTTPS.
+
 ## Book covers
 
 Books without a cover image get a drawn one, with its own pattern and the colours of its category. To download real covers from Open Library:
@@ -114,10 +130,11 @@ The loan period starts when the books are handed over. Only an admin can mark th
 
 ## Settings
 
-Set these in `.env`:
+Staff can change everything here except the time zone on the **Pengaturan** page. The values in `.env` are the starting point:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
+| `LIBRARY_NAME` | `Perpustakaan` | Name in the header and emails |
 | `LIBRARY_LOAN_DAYS` | `7` | Length of a loan |
 | `LIBRARY_MAX_BOOKS` | `5` | Books one member can have at once |
 | `LIBRARY_RENEWAL_DAYS` | `7` | Days added by a renewal |

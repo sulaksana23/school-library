@@ -19,7 +19,7 @@
                     <a href="{{ route($route) }}" @if(request()->routeIs($active)) aria-current="page" @endif class="tab">{{ $label }}</a>
                 @endforeach
             </nav>
-            <div class="ml-auto flex items-center gap-1.5">
+            <div class="ml-auto flex shrink-0 items-center gap-1.5">
                 <x-theme-toggle />
                 @guest
                     <a href="{{ route('login') }}" class="btn">Masuk</a>

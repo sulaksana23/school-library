@@ -16,7 +16,7 @@ class LandingController extends Controller
         $categoryId = $request->integer('category_id');
 
         $books = Book::query()
-            ->select(['id', 'code', 'title', 'author', 'category_id', 'cover', 'stock', 'created_at'])
+            ->select(['id', 'code', 'title', 'author', 'category_id', 'cover', 'stock', 'pdf', 'created_at'])
             ->with('category:id,name')
             ->withAvg('ratings', 'rating')
             ->when($search !== '', function ($query) use ($search): void {

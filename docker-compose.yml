@@ -21,8 +21,10 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   queue:
     build:
@@ -46,9 +48,12 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
-      - app
-      - db
-      - redis
+      app:
+        condition: service_started
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   scheduler:
     build:
@@ -72,9 +77,12 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
-      - app
-      - db
-      - redis
+      app:
+        condition: service_started
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   db:
     image: mysql:8.0
@@ -91,6 +99,11 @@ services:
       MYSQL_ROOT_PASSWORD: root_perpus
     volumes:
       - perpus_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -uperpus_user -pperpus_pass -e 'select 1' perpus"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   redis:
     image: redis:7-alpine
