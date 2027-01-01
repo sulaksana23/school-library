@@ -47,5 +47,8 @@ jobs:
                   DB_USERNAME: root
                   DB_PASSWORD: ci-only
 
+            - name: Build the interface
+              run: npm ci && npm run build
+
             - name: Check for known vulnerabilities
               run: composer audit --locked --no-dev

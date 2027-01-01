@@ -1,53 +1,34 @@
-@extends('layouts.admin', ['title' => 'Pengajuan Peminjaman'])
+@extends('layouts.admin', ['title' => 'Peminjaman'])
 
 @section('content')
-<form method="GET" class="row g-2 mb-3">
-    <div class="col-md-4"><input name="code" value="{{ $code }}" class="form-control" placeholder="Cari kode transaksi"></div>
-    <div class="col-md-3">
-        <select name="status" class="form-select">
-            <option value="">Semua Status</option>
-            @foreach([...\App\Models\Borrowing::LABELS, 'overdue' => 'Terlambat'] as $value => $label)
-                <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+<form method="GET" class="mb-3 flex flex-wrap gap-2">
+    <input type="search" name="code" value="{{ $code }}" aria-label="Kode transaksi" class="field sm:w-64" placeholder="Kode transaksi">
+    <select name="status" aria-label="Status" class="field w-auto">
+        <option value="">Semua status</option>
+        @foreach([...\App\Models\Borrowing::LABELS, 'overdue' => 'Terlambat'] as $value => $label)
+            <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+        @endforeach
+    </select>
+    <button class="btn">Tampilkan</button>
 </form>
-
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-striped mb-0">
-            <thead><tr><th>Kode</th><th>User</th><th>Buku</th><th>Status</th><th>Aksi</th></tr></thead>
-            <tbody>
-            @forelse($borrowings as $item)
-                <tr>
-                    <td>{{ $item->transaction_code }}</td>
-                    <td>{{ $item->user?->name }}</td>
-                    <td>{{ $item->details->count() }} buku</td>
-                    <td><x-loan-status :loan="$item" /></td>
-                    <td class="d-flex flex-wrap gap-1">
-                        <a href="{{ route('admin.loan_requests.show', $item) }}" class="btn btn-sm btn-info">Detail</a>
-                        @if($item->status === 'pending')
-                            <form method="POST" action="{{ route('admin.loan_requests.approve', $item) }}">@csrf<button class="btn btn-sm btn-success">ACC</button></form>
-                            <form method="POST" action="{{ route('admin.loan_requests.reject', $item) }}">@csrf<button class="btn btn-sm btn-danger">Tolak</button></form>
-                        @endif
-                        @if($item->status === 'approved')
-                            <form method="POST" action="{{ route('admin.loan_requests.mark_borrowed', $item) }}">@csrf<button class="btn btn-sm btn-primary">Set Dipinjam</button></form>
-                        @endif
-                        @if($item->status === 'borrowed')
-                            <form method="POST" action="{{ route('admin.loan_requests.mark_returned', $item) }}">@csrf<button class="btn btn-sm btn-dark">Set Dikembalikan</button></form>
-                        @endif
-                        @if($item->hasUnpaidFine())
-                            <form method="POST" action="{{ route('admin.loan_requests.pay_fine', $item) }}" onsubmit="return confirm('Catat denda ini sudah dibayar?')">@csrf<button class="btn btn-sm btn-success">Denda dibayar</button></form>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="text-center text-muted">Belum ada data pengajuan.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+<div class="panel relative overflow-x-auto">
+    <table class="data">
+        <thead><tr><th>Kode</th><th>Anggota</th><th>Buku</th><th>Batas kembali</th><th>Status</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
+        <tbody>
+        @forelse($borrowings as $item)
+            <tr>
+                <td><a href="{{ route('admin.loan_requests.show', $item) }}" class="link whitespace-nowrap">{{ $item->transaction_code }}</a></td>
+                <td data-label="Anggota" class="whitespace-nowrap">{{ $item->user?->name }}</td>
+                <td data-label="Buku" class="min-w-48">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') }}</td>
+                <td data-label="Batas kembali" class="whitespace-nowrap">{{ $item->return_date?->format('d-m-Y') }}</td>
+                <td data-label="Status"><x-loan-status :loan="$item" /></td>
+                <td><div class="flex justify-end gap-2"><x-admin-loan-actions :loan="$item" /></div></td>
+            </tr>
+        @empty
+            <tr><td colspan="6" class="text-muted">Tidak ada peminjaman yang cocok.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
-<div class="mt-3">{{ $borrowings->links() }}</div>
+{{ $borrowings->links() }}
 @endsection

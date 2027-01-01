@@ -11,9 +11,15 @@ A school library app for browsing books, requesting loans and tracking returns. 
 - **Visitors** browse the catalogue, search, filter by category and open book details.
 - **Members** request loans, renew them once, follow their loan history and review books they have returned.
 - **Admins** manage books, covers and categories, approve accounts, hand books over and take them back, and record fine payments.
-- **Reports** show the most borrowed books, overdue loans and fines for any period, with a CSV download.
+- **Dashboard and reports** chart loans over time, by category and by book, and list overdue loans and fines. Reports can be printed or downloaded as CSV.
+- **Password reset** by email.
+- Every page works on a phone.
 - **CSV import and export** for the book list. An import adds every row or none.
 - **Email reminders** go out the day before a loan is due, and 1, 3 and 7 days after it is late.
+
+![Catalogue front page with books on a shelf](docs/images/catalogue.png)
+
+![Admin dashboard with loan charts](docs/images/admin-dashboard.png)
 
 ![Library report with popular books, overdue loans and fines](docs/images/reports.png)
 
@@ -34,7 +40,12 @@ You need Docker with Docker Compose.
 ```bash
 git clone https://github.com/sulaksana23/school-library.git
 cd school-library
-docker compose up -d --build
+cp .env.example .env
+docker compose build
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+docker compose up -d
+docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
 docker exec perpus-app php artisan migrate --force
 docker exec perpus-app php artisan db:seed --force
 docker exec perpus-app php artisan storage:link

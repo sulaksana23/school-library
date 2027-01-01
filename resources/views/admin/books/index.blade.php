@@ -1,55 +1,39 @@
-@extends('layouts.admin', ['title' => 'Kelola Buku'])
+@extends('layouts.admin', ['title' => 'Buku'])
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <form method="GET" class="d-flex gap-2">
-        <input type="text" name="q" value="{{ $search }}" class="form-control" placeholder="Cari buku">
-        <button class="btn btn-outline-primary">Cari</button>
-    </form>
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <a href="{{ route('admin.books.export') }}" class="btn btn-outline-secondary">Ekspor CSV</a>
-        <a href="{{ route('admin.books.create') }}" class="btn btn-primary">Tambah Buku</a>
-    </div>
+<div class="mb-3 flex flex-wrap justify-between gap-2">
+    <form method="GET" class="flex w-full gap-2 sm:w-80"><input type="search" name="q" value="{{ $search }}" aria-label="Cari buku" class="field" placeholder="Judul, pengarang, atau kode"><button class="btn">Cari</button></form>
+    <div class="flex gap-2"><a href="{{ route('admin.books.export') }}" class="btn">Ekspor CSV</a><a href="{{ route('admin.books.create') }}" class="btn btn-primary">Tambah buku</a></div>
 </div>
-
-<details class="card card-body mb-3" @if($errors->has('file')) open @endif>
-    <summary class="fw-semibold">Impor buku dari CSV</summary>
-    <form method="POST" action="{{ route('admin.books.import') }}" enctype="multipart/form-data" class="d-flex flex-wrap align-items-end gap-2 mt-3">
+<details class="panel mb-3 px-4 py-2.5 text-sm" @if($errors->has('file')) open @endif>
+    <summary class="font-semibold">Impor buku dari CSV</summary>
+    <form method="POST" action="{{ route('admin.books.import') }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-2">
         @csrf
-        <div>
-            <label class="form-label" for="import-file">Berkas CSV (maks. 1.000 buku)</label>
-            <input id="import-file" type="file" name="file" accept=".csv,text/csv" class="form-control" required>
-        </div>
+        <div><label class="label" for="import-file">Berkas CSV, maksimal 1.000 buku</label><input id="import-file" type="file" name="file" accept=".csv,text/csv" class="field" required></div>
         <button class="btn btn-primary">Impor</button>
-        <a href="{{ route('admin.books.import_template') }}" class="btn btn-outline-secondary">Unduh template</a>
+        <a href="{{ route('admin.books.import_template') }}" class="btn">Unduh contoh</a>
     </form>
 </details>
-
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-striped mb-0">
-            <thead><tr><th>Kode</th><th>Judul</th><th>Kategori</th><th>Stok</th><th>Aksi</th></tr></thead>
-            <tbody>
-            @forelse($books as $book)
-                <tr>
-                    <td>{{ $book->code }}</td>
-                    <td>{{ $book->title }}</td>
-                    <td>{{ $book->category?->name ?: '-' }}</td>
-                    <td>{{ $book->stock }}</td>
-                    <td class="d-flex gap-1">
-                        <a href="{{ route('admin.books.edit', $book) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form method="POST" action="{{ route('admin.books.destroy', $book) }}" onsubmit="return confirm('Hapus buku ini?')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="text-center text-muted">Data kosong.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+<div class="panel relative overflow-x-auto">
+    <table class="data">
+        <thead><tr><th>Buku</th><th>Kode</th><th>Kategori</th><th class="text-right">Stok</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
+        <tbody>
+        @forelse($books as $book)
+            <tr>
+                <td class="min-w-56"><div class="flex items-center gap-3"><span class="w-8 shrink-0"><x-book-cover :book="$book" small /></span><span><span class="block font-semibold">{{ $book->title }}</span><span class="text-muted">{{ $book->author }}</span></span></div></td>
+                <td data-label="Kode" class="whitespace-nowrap">{{ $book->code }}</td>
+                <td data-label="Kategori">{{ $book->category?->name ?: 'Belum diisi' }}</td>
+                <td data-label="Stok" @class(['text-right tabular-nums', 'font-semibold text-cloth-red' => $book->stock < 1])>{{ $book->stock }}</td>
+                <td><div class="flex justify-end gap-2">
+                    <a href="{{ route('admin.books.edit', $book) }}" class="btn btn-sm">Ubah</a>
+                    <form method="POST" action="{{ route('admin.books.destroy', $book) }}" onsubmit="return confirm('Hapus buku ini?')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger">Hapus</button></form>
+                </div></td>
+            </tr>
+        @empty
+            <tr><td colspan="5" class="text-muted">Tidak ada buku yang cocok.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
-<div class="mt-3">{{ $books->links() }}</div>
+{{ $books->links() }}
 @endsection

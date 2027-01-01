@@ -1,69 +1,31 @@
-@extends('layouts.user', ['title' => 'Detail Peminjaman'])
+@extends('layouts.user', ['title' => 'Detail pinjaman'])
 
 @section('content')
-<div class="card mb-3">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-            <div>
-                <h5 class="fw-bold mb-1"><i class="bi bi-upc-scan me-2"></i>{{ $borrowing->transaction_code }}</h5>
-                <p class="mb-1 text-muted">Gunakan kode transaksi ini saat verifikasi ke admin.</p>
-            </div>
-            <div class="d-flex align-items-center flex-wrap gap-2">
-                <x-loan-status :loan="$borrowing" />
-                @if($borrowing->status === 'pending')
-                    <form method="POST" action="{{ route('user.loans.destroy', $borrowing) }}" onsubmit="return confirm('Batalkan pengajuan ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Batalkan</button>
-                    </form>
-                @endif
-                @if($borrowing->canRenew())
-                    <form method="POST" action="{{ route('user.loans.renew', $borrowing) }}">
-                        @csrf
-                        <button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Perpanjang {{ config('library.renewal_days') }} hari</button>
-                    </form>
-                @endif
-            </div>
-        </div>
-
-        <hr>
-        <div class="row g-2">
-            <div class="col-md-6"><strong>Tanggal Pinjam:</strong> {{ $borrowing->borrow_date?->format('d-m-Y') }}</div>
-            <div class="col-md-6"><strong>Batas Kembali:</strong> {{ $borrowing->return_date?->format('d-m-Y') }}</div>
-            <div class="col-md-6"><strong>Diproses Admin:</strong> {{ $borrowing->approved_at ? $borrowing->approved_at->format('d-m-Y H:i') : '-' }}</div>
-            <div class="col-md-6"><strong>Tanggal Dikembalikan:</strong> {{ $borrowing->returned_at ? $borrowing->returned_at->format('d-m-Y H:i') : '-' }}</div>
-            @if($borrowing->currentFine() > 0)
-                <div class="col-md-6"><strong>{{ $borrowing->status === 'borrowed' ? 'Denda sampai hari ini' : 'Denda' }}:</strong> Rp {{ number_format($borrowing->currentFine(), 0, ',', '.') }}{{ $borrowing->fine_paid_at ? ' (lunas)' : '' }}</div>
-            @endif
-        </div>
+<a href="{{ route('user.loans.index') }}" class="link">Semua pinjaman</a>
+<div class="mt-5 flex flex-wrap items-start justify-between gap-5">
+    <div>
+        <h1 class="text-2xl">{{ $borrowing->transaction_code }}</h1>
+        <p class="mt-2 text-muted">Tunjukkan kode ini kepada petugas saat mengambil atau mengembalikan buku.</p>
+        <div class="mt-4 flex flex-wrap items-center gap-3"><x-loan-status :loan="$borrowing" /><x-member-loan-actions :loan="$borrowing" /></div>
     </div>
+    @if($borrowing->status === 'borrowed')<x-due-slip :loan="$borrowing" />@endif
 </div>
-
-<div class="card">
-    <div class="card-header"><i class="bi bi-journals me-2"></i>Daftar Buku Dalam Transaksi</div>
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead>
-                <tr>
-                    <th>Kode Buku</th>
-                    <th>Judul</th>
-                    <th>Qty</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($borrowing->details as $detail)
-                    <tr>
-                        <td>{{ $detail->book?->code ?: '-' }}</td>
-                        <td>{{ $detail->book?->title ?: '-' }}</td>
-                        <td>{{ $detail->qty }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="text-center text-muted">Tidak ada detail buku.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+<dl class="mt-8 grid max-w-lg grid-cols-[11rem_1fr] gap-y-2 border-y border-line py-5">
+    @php($time = fn ($value) => $value?->timezone(config('library.timezone'))->format('d-m-Y H:i'))
+    @foreach(['Tanggal pinjam' => $borrowing->borrow_date?->format('d-m-Y'), 'Batas kembali' => $borrowing->return_date?->format('d-m-Y'), 'Disetujui' => $time($borrowing->approved_at), 'Dikembalikan' => $time($borrowing->returned_at)] as $label => $value)
+        @if($value)<dt class="text-muted">{{ $label }}</dt><dd class="font-medium">{{ $value }}</dd>@endif
+    @endforeach
+    @if($borrowing->currentFine() > 0)
+        <dt class="text-muted">{{ $borrowing->status === 'borrowed' ? 'Denda sampai hari ini' : 'Denda' }}</dt>
+        <dd class="font-medium">Rp {{ number_format($borrowing->currentFine(), 0, ',', '.') }}{{ $borrowing->fine_paid_at ? ' (lunas)' : '' }}</dd>
+    @endif
+</dl>
+<h2 class="mt-8 text-xl">Buku</h2>
+<div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+    @foreach($borrowing->details as $detail)
+        @if($detail->book)
+            <a href="{{ route('user.books.show', $detail->book) }}" class="block"><x-book-cover :book="$detail->book" /><span class="mt-2 block font-semibold">{{ $detail->book->title }}</span></a>
+        @endif
+    @endforeach
 </div>
 @endsection

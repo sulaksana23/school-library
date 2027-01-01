@@ -17,7 +17,7 @@ class BookController extends Controller
         $categoryId = $request->integer('category_id');
 
         $books = Book::query()
-            ->with('category')
+            ->withAvg('ratings', 'rating')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($inner) use ($search): void {
                     $inner->where('title', 'like', "%{$search}%")

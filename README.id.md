@@ -37,6 +37,7 @@ Project ini sudah mendukung alur:
 - Lihat detail buku.
 
 ### User
+- Atur ulang kata sandi lewat email.
 - Register akun (status default `pending`).
 - Login hanya jika akun sudah `active`.
 - Ajukan peminjaman buku.
@@ -58,9 +59,14 @@ Project ini sudah mendukung alur:
   - set dipinjam
   - set dikembalikan (denda dihitung otomatis)
   - catat pembayaran denda
-- Laporan per periode: buku terpopuler, buku terlambat, denda, unduh CSV.
+- Grafik peminjaman di dashboard: per bulan dan per kategori.
+- Laporan per periode: grafik, buku terpopuler, buku terlambat, denda, cetak, dan unduh CSV.
 - Impor dan ekspor buku lewat CSV.
 - Hapus ulasan yang tidak pantas.
+
+![Halaman depan dengan rak buku](docs/images/catalogue.png)
+
+![Dashboard admin dengan grafik](docs/images/admin-dashboard.png)
 
 ![Laporan perpustakaan](docs/images/reports.png)
 
@@ -102,7 +108,7 @@ Email pengingat dikirim pukul 07.00 oleh container `scheduler`: sehari sebelum j
 - PHP 8.2+
 - MySQL 8
 - Redis 7
-- Blade + Bootstrap 5
+- Blade + Tailwind CSS 4
 - Docker + Docker Compose
 
 ---
@@ -142,7 +148,14 @@ perpus-app/
 
 ```bash
 cd ~/perpus-app
-docker compose up -d --build
+cp .env.example .env
+docker compose build
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+docker compose up -d
+
+# Siapkan tampilan (ulangi setiap kali tampilan berubah)
+docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
 ```
 
 ### 2) Jalankan migration + seeder

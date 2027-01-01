@@ -1,25 +1,23 @@
-@extends('layouts.admin', ['title' => 'Transaksi Peminjaman'])
+@extends('layouts.admin', ['title' => 'Riwayat transaksi'])
 
 @section('content')
-<div class="card">
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Kode</th><th>User</th><th>Tgl Pinjam</th><th>Batas Kembali</th><th>Status</th></tr></thead>
-            <tbody>
-            @forelse($transactions as $trx)
-                <tr>
-                    <td>{{ $trx->transaction_code }}</td>
-                    <td>{{ $trx->user?->name }}</td>
-                    <td>{{ $trx->borrow_date?->format('d-m-Y') }}</td>
-                    <td>{{ $trx->return_date?->format('d-m-Y') }}</td>
-                    <td><x-loan-status :loan="$trx" /></td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="text-center text-muted">Belum ada transaksi.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+<div class="panel relative overflow-x-auto">
+    <table class="data">
+        <thead><tr><th>Kode</th><th>Anggota</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Status</th></tr></thead>
+        <tbody>
+        @forelse($transactions as $trx)
+            <tr>
+                <td><a href="{{ route('admin.loan_requests.show', $trx) }}" class="link whitespace-nowrap">{{ $trx->transaction_code }}</a></td>
+                <td data-label="Anggota">{{ $trx->user?->name }}</td>
+                <td data-label="Tanggal pinjam" class="whitespace-nowrap">{{ $trx->borrow_date?->format('d-m-Y') }}</td>
+                <td data-label="Batas kembali" class="whitespace-nowrap">{{ $trx->return_date?->format('d-m-Y') }}</td>
+                <td data-label="Status"><x-loan-status :loan="$trx" /></td>
+            </tr>
+        @empty
+            <tr><td colspan="5" class="text-muted">Belum ada transaksi.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
-<div class="mt-3">{{ $transactions->links() }}</div>
+{{ $transactions->links() }}
 @endsection

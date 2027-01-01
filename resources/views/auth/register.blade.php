@@ -1,34 +1,17 @@
-@extends('layouts.guest', ['title' => 'Register'])
+@extends('layouts.guest', ['title' => 'Daftar'])
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="mb-1 fw-bold">Register User</h5>
-                <p class="text-muted small mb-3">Akun baru akan berstatus pending sampai disetujui admin.</p>
-                <form method="POST" action="{{ route('register.store') }}" class="d-grid gap-3">
-                    @csrf
-                    <div>
-                        <label class="form-label">Nama</label>
-                        <input type="text" name="name" value="{{ old('name') }}" class="form-control" required>
-                    </div>
-                    <div>
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" value="{{ old('email') }}" class="form-control" required>
-                    </div>
-                    <div>
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required>
-                    </div>
-                    <div>
-                        <label class="form-label">Konfirmasi Password</label>
-                        <input type="password" name="password_confirmation" class="form-control" required>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Daftar</button>
-                </form>
-            </div>
-        </div>
-    </div>
+<div class="mx-auto max-w-md py-4">
+    <h1 class="text-2xl">Daftar anggota</h1>
+    <p class="mt-2 text-muted">Petugas perpustakaan akan memeriksa akun Anda sebelum bisa dipakai.</p>
+    <form method="POST" action="{{ route('register.store') }}" class="panel mt-6 space-y-4 p-5">
+        @csrf
+        <div><label class="label" for="name">Nama lengkap</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="name" class="field" required></div>
+        <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" class="field" required></div>
+        <div><label class="label" for="password">Kata sandi</label><input id="password" type="password" name="password" autocomplete="new-password" class="field" required></div>
+        <div><label class="label" for="password_confirmation">Ulangi kata sandi</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="field" required></div>
+        <button class="btn btn-primary w-full">Daftar</button>
+    </form>
+    <p class="mt-4">Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a></p>
 </div>
 @endsection

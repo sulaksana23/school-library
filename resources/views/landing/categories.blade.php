@@ -1,25 +1,23 @@
-@extends('layouts.guest', ['title' => 'Kategori Buku'])
+@extends('layouts.guest', ['title' => 'Kategori'])
 
 @section('content')
-<h1 class="h4 mb-3">Kategori Buku</h1>
-<div class="row g-3">
+<h1 class="text-2xl">Kategori</h1>
+<ul class="mt-6 grid gap-3 sm:grid-cols-2">
     @forelse($categories as $category)
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6>{{ $category->name }}</h6>
-                    <p class="small text-muted">{{ $category->description ?: 'Tidak ada deskripsi.' }}</p>
-                    <span class="badge text-bg-primary">{{ $category->books_count }} buku</span>
-                    <div class="mt-3">
-                        <a href="{{ route('landing.books', ['category_id' => $category->id]) }}" class="btn btn-sm btn-outline-secondary">
-                            <i class="bi bi-funnel me-1"></i>Lihat Buku
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <li>
+            <a href="{{ route('landing.books', ['category_id' => $category->id]) }}" class="group flex h-full overflow-hidden rounded-md border border-line bg-white hover:border-ink/40">
+                <span class="{{ \App\Support\BookCloth::color($category->id) }} w-5 shrink-0" aria-hidden="true"></span>
+                <span class="flex flex-1 items-baseline justify-between gap-4 p-5">
+                    <span>
+                        <span class="block font-display text-xl font-bold group-hover:underline">{{ $category->name }}</span>
+                        @if($category->description)<span class="mt-1 block text-muted">{{ $category->description }}</span>@endif
+                    </span>
+                    <span class="shrink-0 font-semibold">{{ $category->books_count }} buku</span>
+                </span>
+            </a>
+        </li>
     @empty
-        <div class="col-12"><div class="alert alert-info">Belum ada kategori.</div></div>
+        <li class="text-muted">Belum ada kategori.</li>
     @endforelse
-</div>
+</ul>
 @endsection

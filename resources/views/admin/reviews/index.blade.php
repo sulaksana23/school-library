@@ -1,30 +1,21 @@
-@extends('layouts.admin', ['title' => 'Ulasan Buku'])
+@extends('layouts.admin', ['title' => 'Ulasan'])
 
 @section('content')
-<div class="card">
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Buku</th><th>Anggota</th><th>Nilai</th><th>Ulasan</th><th>Aksi</th></tr></thead>
-            <tbody>
-            @forelse($reviews as $review)
-                <tr>
-                    <td>{{ $review->book?->title }}</td>
-                    <td>{{ $review->member?->name }}</td>
-                    <td>{{ $review->rating }}/5</td>
-                    <td style="white-space: pre-line;">{{ $review->review ?: '-' }}</td>
-                    <td>
-                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Hapus ulasan ini?')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="text-center text-muted">Belum ada ulasan.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+<div class="panel relative overflow-x-auto">
+    <table class="data">
+        <thead><tr><th>Buku</th><th>Anggota</th><th>Nilai</th><th>Ulasan</th><th><span class="sr-only">Tindakan</span></th></tr></thead>
+        <tbody>
+        @forelse($reviews as $review)
+            <tr>
+                <td class="font-semibold">{{ $review->book?->title }}</td><td data-label="Anggota">{{ $review->member?->name }}</td><td data-label="Nilai" class="whitespace-nowrap">{{ $review->rating }} dari 5</td>
+                <td data-label="Ulasan" class="min-w-56 whitespace-pre-line">{{ $review->review }}</td>
+                <td><form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Hapus ulasan ini?')" class="flex justify-end">@csrf @method('DELETE')<button class="btn btn-sm btn-danger">Hapus</button></form></td>
+            </tr>
+        @empty
+            <tr><td colspan="5" class="text-muted">Belum ada ulasan.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
-<div class="mt-3">{{ $reviews->links() }}</div>
+{{ $reviews->links() }}
 @endsection

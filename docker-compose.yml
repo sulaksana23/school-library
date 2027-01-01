@@ -78,10 +78,12 @@ services:
 
   db:
     image: mysql:8.0
+    # Cukup untuk perpustakaan satu sekolah, dan ringan di komputer kecil.
+    command: --performance-schema=OFF --innodb-buffer-pool-size=64M --max-connections=50
     container_name: perpus-db
     restart: unless-stopped
     ports:
-      - "3315:3306"
+      - "127.0.0.1:${DB_PORT:-3315}:3306"
     environment:
       MYSQL_DATABASE: perpus
       MYSQL_USER: perpus_user

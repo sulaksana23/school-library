@@ -1,45 +1,46 @@
-@extends('layouts.user', ['title' => 'Dashboard User'])
+@extends('layouts.user', ['title' => 'Beranda'])
 
 @section('content')
-@foreach($dueLoans as $loan)
-    <div class="alert {{ $loan->lateDays() > 0 ? 'alert-danger' : 'alert-warning' }}">
-        <strong>{{ $loan->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') }}</strong>
-        @if($loan->lateDays() > 0)
-            terlambat {{ $loan->lateDays() }} hari.
-            @if($loan->currentFine() > 0) Denda sampai hari ini Rp {{ number_format($loan->currentFine(), 0, ',', '.') }}. @endif
-        @else
-            harus kembali paling lambat {{ $loan->return_date->format('d-m-Y') }}.
-        @endif
-        <a href="{{ route('user.loans.show', $loan) }}" class="alert-link">Lihat pinjaman</a>
-    </div>
-@endforeach
 @if($unpaidFine > 0)
-    <div class="alert alert-danger">Denda Anda Rp {{ number_format($unpaidFine, 0, ',', '.') }} belum dibayar. Bayar di perpustakaan supaya bisa meminjam lagi.</div>
+    <p role="alert" class="mb-6 rounded-md bg-cloth-red px-4 py-3 font-medium text-white">Denda Anda Rp {{ number_format($unpaidFine, 0, ',', '.') }} belum dibayar. Bayar di perpustakaan supaya bisa meminjam lagi.</p>
 @endif
-<div class="row g-3 mb-4">
-    <div class="col-md-3"><div class="card h-100"><div class="card-body"><small class="text-muted"><i class="bi bi-journal-check me-1"></i>Pinjaman Aktif</small><h4 class="fw-bold mt-1 mb-0">{{ $stats['active_loans'] }}</h4></div></div></div>
-    <div class="col-md-3"><div class="card h-100"><div class="card-body"><small class="text-muted"><i class="bi bi-send-check me-1"></i>Pengajuan Pending</small><h4 class="fw-bold mt-1 mb-0">{{ $stats['pending_requests'] }}</h4></div></div></div>
-    <div class="col-md-3"><div class="card h-100"><div class="card-body"><small class="text-muted"><i class="bi bi-check2-circle me-1"></i>Sudah Kembali</small><h4 class="fw-bold mt-1 mb-0">{{ $stats['returned_books'] }}</h4></div></div></div>
-    <div class="col-md-3"><div class="card h-100"><div class="card-body"><small class="text-muted"><i class="bi bi-collection me-1"></i>Buku Tersedia</small><h4 class="fw-bold mt-1 mb-0">{{ $stats['available_books'] }}</h4></div></div></div>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-2xl">Halo, {{ Str::before(auth()->user()->name, ' ') }}</h1>
+        <p class="mt-1 text-muted">{{ $currentLoans->isEmpty() ? 'Anda sedang tidak meminjam buku.' : 'Buku yang sedang Anda bawa:' }}</p>
+    </div>
+    <a href="{{ route('user.books.index') }}" class="btn btn-primary">Cari buku</a>
 </div>
 
-<div class="card">
-    <div class="card-header"><i class="bi bi-clock-history me-2"></i>Riwayat Terbaru</div>
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Kode</th><th>Jumlah Buku</th><th>Status</th></tr></thead>
-            <tbody>
-            @forelse($latestBorrowings as $item)
-                <tr>
-                    <td>{{ $item->transaction_code }}</td>
-                    <td>{{ $item->details->count() }}</td>
-                    <td><x-loan-status :loan="$item" /></td>
-                </tr>
-            @empty
-                <tr><td colspan="3" class="text-center text-muted">Belum ada data.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
+@if($currentLoans->isNotEmpty())
+    <ul class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+        @foreach($currentLoans as $loan)
+            <li class="panel flex min-w-0 gap-3 p-3">
+                @if($loan->details->first()?->book)<div class="w-16 shrink-0"><x-book-cover :book="$loan->details->first()->book" small /></div>@endif
+                <div class="flex min-w-0 flex-1 flex-col items-start gap-3">
+                    <p class="font-semibold"><a href="{{ route('user.loans.show', $loan) }}" class="hover:underline">{{ $loan->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') }}</a></p>
+                    @if($loan->currentFine() > 0)<p class="text-sm text-cloth-red">Denda sampai hari ini Rp {{ number_format($loan->currentFine(), 0, ',', '.') }}</p>@endif
+                    <div class="mt-auto"><x-member-loan-actions :loan="$loan" /></div>
+                </div>
+                <x-due-slip :loan="$loan" />
+            </li>
+        @endforeach
+    </ul>
+@endif
+
+<div class="mt-8 flex items-baseline justify-between gap-4">
+    <h2 class="text-xl">Pinjaman terakhir</h2>
+    <a href="{{ route('user.loans.index') }}" class="link">Lihat semua</a>
 </div>
+<ul class="panel mt-4 divide-y divide-line">
+    @forelse($latestBorrowings as $item)
+        <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+            <a href="{{ route('user.loans.show', $item) }}" class="font-medium hover:underline">{{ $item->details->map(fn ($detail) => $detail->book?->title)->filter()->implode(', ') ?: $item->transaction_code }}</a>
+            <x-loan-status :loan="$item" />
+        </li>
+    @empty
+        <li class="px-4 py-5 text-muted">Belum ada pinjaman. Pilih buku pertama dari katalog.</li>
+    @endforelse
+</ul>
 @endsection

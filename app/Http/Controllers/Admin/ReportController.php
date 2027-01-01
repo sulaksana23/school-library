@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Borrowing;
-use App\Models\BorrowingDetail;
+use App\Services\LoanStatistics;
 use App\Support\Csv;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, LoanStatistics $statistics): View
     {
         [$from, $to] = $this->period($request);
         $loans = $this->loans($from, $to);
@@ -29,12 +29,9 @@ class ReportController extends Controller
                 'Denda diterima' => 'Rp '.number_format((int) Borrowing::query()->whereBetween('fine_paid_at', $paid)->sum('fine_amount'), 0, ',', '.'),
                 'Denda belum dibayar' => 'Rp '.number_format((int) Borrowing::query()->unpaidFine()->sum('fine_amount'), 0, ',', '.'),
             ],
-            'popular' => BorrowingDetail::query()
-                ->join('books', 'books.id', '=', 'borrowing_details.book_id')
-                ->whereIn('borrowing_id', (clone $loans)->select('id'))
-                ->groupBy('books.id', 'books.title', 'books.author')
-                ->selectRaw('books.title, books.author, sum(borrowing_details.qty) as total')
-                ->orderByDesc('total')->orderBy('books.title')->limit(10)->get(),
+            'trend' => $statistics->trend(Carbon::parse($from), Carbon::parse($to)),
+            'byCategory' => $statistics->categories(Carbon::parse($from), Carbon::parse($to)),
+            'popular' => $statistics->popular(Carbon::parse($from), Carbon::parse($to)),
             'overdue' => Borrowing::query()->with(['user', 'details.book'])->overdue()->orderBy('return_date')->get(),
             'unpaid' => Borrowing::query()->with('user')->unpaidFine()->orderBy('returned_at')->get(),
         ]);
