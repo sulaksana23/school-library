@@ -24,4 +24,5 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# Tanpa --no-reload, server mengabaikan DB_HOST dari Compose dan memakai isi .env.
+CMD ["php", "artisan", "serve", "--no-reload", "--host=0.0.0.0", "--port=8000"]

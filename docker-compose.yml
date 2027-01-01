@@ -32,7 +32,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: perpus-queue
     working_dir: /var/www/html
-    command: sh -lc "until php artisan db:show >/dev/null 2>&1; do sleep 2; done; php artisan queue:work --tries=3"
+    command: sh -lc "until php artisan migrate:status >/dev/null 2>&1; do sleep 2; done; php artisan queue:work --tries=3"
     restart: unless-stopped
     volumes:
       - ./:/var/www/html
@@ -61,7 +61,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: perpus-scheduler
     working_dir: /var/www/html
-    command: sh -lc "until php artisan db:show >/dev/null 2>&1; do sleep 2; done; php artisan schedule:work"
+    command: sh -lc "until php artisan migrate:status >/dev/null 2>&1; do sleep 2; done; php artisan schedule:work"
     restart: unless-stopped
     volumes:
       - ./:/var/www/html
