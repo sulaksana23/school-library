@@ -41,8 +41,11 @@ Project ini sudah mendukung alur:
 - Login hanya jika akun sudah `active`.
 - Ajukan peminjaman buku.
 - Kode transaksi otomatis (format: `TRX-YYYYMMDD-0001`).
-- Tanggal pinjam otomatis hari ini, tanggal kembali otomatis +7 hari.
+- Masa pinjam 7 hari, dihitung sejak buku diserahkan.
+- Perpanjang pinjaman satu kali, selama belum terlambat.
 - Riwayat peminjaman + detail transaksi sendiri.
+- Peringatan jatuh tempo dan denda di dashboard.
+- Beri nilai dan ulasan untuk buku yang sudah dikembalikan.
 
 ### Admin
 - Dashboard statistik.
@@ -53,13 +56,43 @@ Project ini sudah mendukung alur:
   - approve
   - reject
   - set dipinjam
-  - set dikembalikan
+  - set dikembalikan (denda dihitung otomatis)
+  - catat pembayaran denda
+- Laporan per periode: buku terpopuler, buku terlambat, denda, unduh CSV.
+- Impor dan ekspor buku lewat CSV.
+- Hapus ulasan yang tidak pantas.
+
+![Laporan perpustakaan](docs/images/reports.png)
+
+| Dashboard anggota | Ulasan buku |
+| --- | --- |
+| ![Dashboard anggota dengan peringatan jatuh tempo](docs/images/member-dashboard.png) | ![Formulir dan daftar ulasan](docs/images/reviews.png) |
 
 ### Validasi Bisnis
 - User nonaktif tidak bisa login.
 - User tidak bisa pinjam judul yang sama jika masih aktif (`pending/approved/borrowed`).
 - Buku stok 0 tidak bisa dipinjam.
 - Saat `returned`, stok buku bertambah otomatis.
+- Satu anggota maksimal 5 buku (diajukan atau dipinjam).
+- Terlambat kena denda Rp 1.000 per buku per hari.
+- Anggota yang terlambat atau belum melunasi denda tidak bisa meminjam atau memperpanjang.
+- Hanya admin yang bisa menandai buku sudah kembali.
+- Buku dan anggota yang punya riwayat peminjaman tidak bisa dihapus.
+
+### Pengaturan
+
+Ubah di `.env`:
+
+| Pengaturan | Bawaan | Arti |
+| --- | --- | --- |
+| `LIBRARY_LOAN_DAYS` | `7` | Lama pinjam (hari) |
+| `LIBRARY_MAX_BOOKS` | `5` | Batas buku per anggota |
+| `LIBRARY_RENEWAL_DAYS` | `7` | Tambahan hari saat diperpanjang |
+| `LIBRARY_MAX_RENEWALS` | `1` | Batas perpanjangan per pinjaman |
+| `LIBRARY_FINE_PER_DAY` | `1000` | Denda per buku per hari, `0` berarti tanpa denda |
+| `LIBRARY_TIMEZONE` | `Asia/Jakarta` | Zona waktu jatuh tempo |
+
+Email pengingat dikirim pukul 07.00 oleh container `scheduler`: sehari sebelum jatuh tempo, lalu saat terlambat 1, 3, dan 7 hari. Isi pengaturan `MAIL_*` supaya email terkirim.
 
 ---
 
@@ -180,7 +213,21 @@ Setelah `db:seed`, akun default:
 
 ### Dipinjam -> Dikembalikan
 1. Admin set transaksi ke `borrowed` (stok berkurang).
-2. Saat buku kembali, admin set ke `returned` (stok bertambah).
+2. Saat buku kembali, admin set ke `returned` (stok bertambah, denda dihitung bila terlambat).
+3. Bila ada denda, admin menekan `Denda dibayar` setelah menerima uangnya.
+
+```mermaid
+flowchart LR
+    A[Anggota mengajukan] --> B{Admin memeriksa}
+    B -->|Ditolak| C[Ditolak]
+    B -->|Disetujui| D[Disetujui]
+    D -->|Buku diserahkan| E[Dipinjam 7 hari]
+    E -->|Diperpanjang sekali| E
+    E -->|Admin menerima buku| F{Terlambat?}
+    F -->|Tidak| G[Selesai]
+    F -->|Ya| H[Ada denda]
+    H -->|Denda dibayar| G
+```
 
 ---
 

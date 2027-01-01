@@ -4,15 +4,18 @@ use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LoanRequestController as AdminLoanRequestController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserApprovalController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\User\BookController as UserBookController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\LoanController as UserLoanController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
+use App\Http\Controllers\User\ReviewController as UserReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -22,10 +25,10 @@ Route::get('/categories', [LandingController::class, 'categories'])->name('landi
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.attempt');
 
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1,register:')->name('register.store');
     Route::get('/register/pending', [AuthController::class, 'registerPending'])->name('register.pending');
 });
 
@@ -41,6 +44,9 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function (): void {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+        Route::get('/books/export', [AdminBookController::class, 'export'])->name('books.export');
+        Route::get('/books/import-template', [AdminBookController::class, 'importTemplate'])->name('books.import_template');
+        Route::post('/books/import', [AdminBookController::class, 'import'])->name('books.import');
         Route::resource('books', AdminBookController::class)->except(['show']);
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
         Route::resource('users', AdminUserController::class)->except(['show']);
@@ -57,6 +63,13 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::post('/loan-requests/{borrowing}/mark-borrowed', [AdminLoanRequestController::class, 'markBorrowed'])->name('loan_requests.mark_borrowed');
         Route::post('/loan-requests/{borrowing}/mark-returned', [AdminLoanRequestController::class, 'markReturned'])->name('loan_requests.mark_returned');
 
+        Route::post('/loan-requests/{borrowing}/pay-fine', [AdminLoanRequestController::class, 'payFine'])->name('loan_requests.pay_fine');
+
+        Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
+        Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+        Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+
         Route::get('/transactions', [AdminTransactionController::class, 'index'])->name('transactions.index');
     });
 
@@ -66,12 +79,14 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::get('/books', [UserBookController::class, 'index'])->name('books.index');
         Route::get('/books/{book}', [UserBookController::class, 'show'])->name('books.show');
 
+        Route::post('/books/{book}/review', [UserReviewController::class, 'store'])->name('books.review');
+
         Route::get('/loans', [UserLoanController::class, 'index'])->name('loans.index');
         Route::get('/loans/create', [UserLoanController::class, 'create'])->name('loans.create');
         Route::post('/loans', [UserLoanController::class, 'store'])->name('loans.store');
         Route::get('/loans/{borrowing}', [UserLoanController::class, 'show'])->name('loans.show');
         Route::delete('/loans/{borrowing}', [UserLoanController::class, 'destroy'])->name('loans.destroy');
-        Route::post('/loans/{borrowing}/return', [UserLoanController::class, 'markReturned'])->name('loans.return');
+        Route::post('/loans/{borrowing}/renew', [UserLoanController::class, 'renew'])->name('loans.renew');
 
         Route::get('/profile', [UserProfileController::class, 'index'])->name('profile.index');
         Route::put('/profile', [UserProfileController::class, 'update'])->name('profile.update');

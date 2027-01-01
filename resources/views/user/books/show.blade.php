@@ -18,4 +18,26 @@
         </div>
     </div>
 </div>
+
+@if($canReview)
+<form method="POST" action="{{ route('user.books.review', $book) }}" class="card card-body mt-4">
+    @csrf
+    <h5 class="fw-bold">{{ $ownReview ? 'Ubah ulasan Anda' : 'Beri ulasan' }}</h5>
+    <div class="mb-3">
+        <label class="form-label" for="rating">Nilai</label>
+        <select id="rating" name="rating" class="form-select" style="max-width: 14rem;" required>
+            @foreach([5 => 'Sangat bagus', 4 => 'Bagus', 3 => 'Cukup', 2 => 'Kurang', 1 => 'Buruk'] as $value => $label)
+                <option value="{{ $value }}" @selected((int) old('rating', $ownReview?->rating ?? 5) === $value)>{{ $value }} · {{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="review">Ulasan (opsional)</label>
+        <textarea id="review" name="review" rows="3" maxlength="1000" class="form-control">{{ old('review', $ownReview?->review) }}</textarea>
+    </div>
+    <div><button class="btn btn-primary">Simpan ulasan</button></div>
+</form>
+@endif
+
+<x-book-reviews :book="$book" />
 @endsection

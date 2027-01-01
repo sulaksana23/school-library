@@ -41,6 +41,7 @@
                     <p class="small text-muted mb-0 text-truncate">{{ $book->author ?: '-' }}</p>
                     <p class="small mb-0 text-truncate">Kode: {{ $book->code ?: '-' }}</p>
                     <p class="small mb-1 text-truncate">Kategori: {{ $book->category?->name ?: '-' }}</p>
+                    @if($book->ratings_avg_rating)<p class="small text-muted mb-2"><i class="bi bi-star-fill text-warning me-1"></i>{{ number_format($book->ratings_avg_rating, 1, ',') }} dari 5</p>@endif
                     <span class="badge {{ $book->stock > 0 ? 'text-bg-success' : 'text-bg-danger' }} mb-1"><i class="bi bi-box-seam me-1"></i>{{ $book->stock }}</span>
                     <div class="d-flex gap-1">
                         <a href="{{ route('landing.books.show', $book) }}" class="btn btn-sm btn-outline-secondary flex-fill text-center"><i class="bi bi-eye me-1"></i>Detail</a>

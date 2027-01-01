@@ -9,7 +9,7 @@
                 <p class="mb-1 text-muted">Gunakan kode transaksi ini saat verifikasi ke admin.</p>
             </div>
             <div class="d-flex align-items-center flex-wrap gap-2">
-                <span class="badge text-bg-secondary fs-6">{{ $borrowing->status }}</span>
+                <x-loan-status :loan="$borrowing" />
                 @if($borrowing->status === 'pending')
                     <form method="POST" action="{{ route('user.loans.destroy', $borrowing) }}" onsubmit="return confirm('Batalkan pengajuan ini?')">
                         @csrf
@@ -17,10 +17,10 @@
                         <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Batalkan</button>
                     </form>
                 @endif
-                @if($borrowing->status === 'borrowed')
-                    <form method="POST" action="{{ route('user.loans.return', $borrowing) }}" onsubmit="return confirm('Tandai buku ini sudah dikembalikan?')">
+                @if($borrowing->canRenew())
+                    <form method="POST" action="{{ route('user.loans.renew', $borrowing) }}">
                         @csrf
-                        <button class="btn btn-sm btn-success"><i class="bi bi-arrow-return-left me-1"></i>Kembalikan</button>
+                        <button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Perpanjang {{ config('library.renewal_days') }} hari</button>
                     </form>
                 @endif
             </div>
@@ -29,9 +29,12 @@
         <hr>
         <div class="row g-2">
             <div class="col-md-6"><strong>Tanggal Pinjam:</strong> {{ $borrowing->borrow_date?->format('d-m-Y') }}</div>
-            <div class="col-md-6"><strong>Tanggal Kembali:</strong> {{ $borrowing->return_date?->format('d-m-Y') }}</div>
+            <div class="col-md-6"><strong>Batas Kembali:</strong> {{ $borrowing->return_date?->format('d-m-Y') }}</div>
             <div class="col-md-6"><strong>Diproses Admin:</strong> {{ $borrowing->approved_at ? $borrowing->approved_at->format('d-m-Y H:i') : '-' }}</div>
             <div class="col-md-6"><strong>Tanggal Dikembalikan:</strong> {{ $borrowing->returned_at ? $borrowing->returned_at->format('d-m-Y H:i') : '-' }}</div>
+            @if($borrowing->currentFine() > 0)
+                <div class="col-md-6"><strong>{{ $borrowing->status === 'borrowed' ? 'Denda sampai hari ini' : 'Denda' }}:</strong> Rp {{ number_format($borrowing->currentFine(), 0, ',', '.') }}{{ $borrowing->fine_paid_at ? ' (lunas)' : '' }}</div>
+            @endif
         </div>
     </div>
 </div>

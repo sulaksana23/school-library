@@ -71,6 +71,8 @@
     </div>
 </div>
 
+<x-book-reviews :book="$book" />
+
 <div class="mt-4">
     <h5 class="fw-bold mb-3"><i class="bi bi-collection me-2"></i>Rekomendasi Buku Serupa</h5>
     <div class="row g-3">

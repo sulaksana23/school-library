@@ -18,6 +18,7 @@ class LandingController extends Controller
         $books = Book::query()
             ->select(['id', 'code', 'title', 'author', 'category_id', 'cover', 'stock', 'created_at'])
             ->with('category:id,name')
+            ->withAvg('ratings', 'rating')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($inner) use ($search): void {
                     $inner->where('title', 'like', "%{$search}%")
@@ -52,7 +53,7 @@ class LandingController extends Controller
 
     public function show(Book $book): View
     {
-        $book->load('category');
+        $book->load(['category', 'ratings.member:id,name']);
 
         return view('landing.book-detail', [
             'book' => $book,

@@ -96,7 +96,7 @@
 <nav class="navbar navbar-expand-lg bg-white border-bottom">
     <div class="container">
         <a class="navbar-brand fw-bold" href="{{ route('user.dashboard') }}"><i class="bi bi-book me-1"></i>Perpus User</a>
-        <div class="navbar-nav ms-auto d-flex align-items-center gap-2">
+        <div class="navbar-nav ms-auto d-flex flex-row flex-wrap align-items-center gap-3 gap-lg-2">
             <a class="nav-link @if(request()->routeIs('user.books.*')) active @endif" href="{{ route('user.books.index') }}"><i class="bi bi-journal"></i>Buku</a>
             <a class="nav-link @if(request()->routeIs('user.loans.*')) active @endif" href="{{ route('user.loans.index') }}"><i class="bi bi-clock-history"></i>Riwayat Pinjam</a>
             <a class="nav-link @if(request()->routeIs('user.profile.*')) active @endif" href="{{ route('user.profile.index') }}"><i class="bi bi-person-circle"></i>Profil</a>

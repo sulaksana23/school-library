@@ -32,4 +32,15 @@ class Book extends Model
     {
         return $this->hasMany(BorrowingDetail::class);
     }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    public function wasReturnedBy(?User $member): bool
+    {
+        return $member !== null && $this->borrowingDetails()
+            ->whereHas('borrowing', fn ($query) => $query->where('user_id', $member->id)->where('status', 'returned'))->exists();
+    }
 }

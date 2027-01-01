@@ -50,6 +50,32 @@ services:
       - db
       - redis
 
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: perpus-scheduler
+    working_dir: /var/www/html
+    command: sh -lc "until php artisan db:show >/dev/null 2>&1; do sleep 2; done; php artisan schedule:work"
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: perpus
+      DB_USERNAME: perpus_user
+      DB_PASSWORD: perpus_pass
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - app
+      - db
+      - redis
+
   db:
     image: mysql:8.0
     container_name: perpus-db

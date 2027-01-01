@@ -112,6 +112,8 @@
                 <a class="flex items-center rounded-lg px-2.5 py-2 font-semibold transition {{ request()->routeIs('admin.users.pending') ? 'bg-teal-500/25 text-white' : 'text-slate-200 hover:bg-white/10' }}" href="{{ route('admin.users.pending') }}"><i class="bi bi-person-check me-2"></i>ACC Akun</a>
                 <a class="flex items-center rounded-lg px-2.5 py-2 font-semibold transition {{ request()->routeIs('admin.loan_requests.*') ? 'bg-teal-500/25 text-white' : 'text-slate-200 hover:bg-white/10' }}" href="{{ route('admin.loan_requests.index') }}"><i class="bi bi-inboxes me-2"></i>Pengajuan Pinjam</a>
                 <a class="flex items-center rounded-lg px-2.5 py-2 font-semibold transition {{ request()->routeIs('admin.transactions.*') ? 'bg-teal-500/25 text-white' : 'text-slate-200 hover:bg-white/10' }}" href="{{ route('admin.transactions.index') }}"><i class="bi bi-arrow-left-right me-2"></i>Transaksi</a>
+                <a class="flex items-center rounded-lg px-2.5 py-2 font-semibold transition {{ request()->routeIs('admin.reports.*') ? 'bg-teal-500/25 text-white' : 'text-slate-200 hover:bg-white/10' }}" href="{{ route('admin.reports.index') }}"><i class="bi bi-bar-chart me-2"></i>Laporan</a>
+                <a class="flex items-center rounded-lg px-2.5 py-2 font-semibold transition {{ request()->routeIs('admin.reviews.*') ? 'bg-teal-500/25 text-white' : 'text-slate-200 hover:bg-white/10' }}" href="{{ route('admin.reviews.index') }}"><i class="bi bi-star me-2"></i>Ulasan</a>
             </nav>
         </aside>
 

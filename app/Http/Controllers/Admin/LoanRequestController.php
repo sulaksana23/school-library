@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Book;
 use App\Models\Borrowing;
+use App\Services\LoanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class LoanRequestController extends Controller
 {
+    public function __construct(private readonly LoanService $loans) {}
+
     public function index(Request $request): View
     {
         $status = trim($request->string('status')->toString());
@@ -19,7 +20,8 @@ class LoanRequestController extends Controller
 
         $borrowings = Borrowing::query()
             ->with(['user', 'details.book'])
-            ->when($status !== '', fn ($query) => $query->where('status', $status))
+            ->when($status === 'overdue', fn ($query) => $query->overdue())
+            ->when($status !== '' && $status !== 'overdue', fn ($query) => $query->where('status', $status))
             ->when($code !== '', fn ($query) => $query->where('transaction_code', 'like', "%{$code}%"))
             ->latest()
             ->paginate(10)
@@ -67,52 +69,24 @@ class LoanRequestController extends Controller
 
     public function markBorrowed(Borrowing $borrowing): RedirectResponse
     {
-        if ($borrowing->status !== 'approved') {
-            return back()->with('error', 'Status harus approved sebelum menjadi dipinjam.');
-        }
+        $this->loans->handOver($borrowing);
 
-        DB::transaction(function () use ($borrowing): void {
-            $borrowing->load('details');
-
-            foreach ($borrowing->details as $detail) {
-                $book = Book::query()->lockForUpdate()->findOrFail($detail->book_id);
-
-                if ($book->stock < $detail->qty) {
-                    abort(422, 'Stok buku '.$book->title.' tidak cukup.');
-                }
-
-                $book->decrement('stock', $detail->qty);
-            }
-
-            $borrowing->update([
-                'status' => 'borrowed',
-                'borrowed_at' => now(),
-            ]);
-        });
-
-        return back()->with('success', 'Status transaksi berhasil diubah menjadi dipinjam.');
+        return back()->with('success', 'Buku diserahkan. Masa pinjam dihitung mulai hari ini.');
     }
 
     public function markReturned(Borrowing $borrowing): RedirectResponse
     {
-        if ($borrowing->status !== 'borrowed') {
-            return back()->with('error', 'Hanya transaksi dipinjam yang bisa dikembalikan.');
-        }
+        $loan = $this->loans->returnBooks($borrowing);
 
-        DB::transaction(function () use ($borrowing): void {
-            $borrowing->load('details');
+        return back()->with('success', $loan->fine_amount > 0
+            ? 'Buku dikembalikan terlambat. Denda: Rp '.number_format($loan->fine_amount, 0, ',', '.').'.'
+            : 'Buku berhasil dikembalikan dan stok telah diperbarui.');
+    }
 
-            foreach ($borrowing->details as $detail) {
-                $book = Book::query()->lockForUpdate()->findOrFail($detail->book_id);
-                $book->increment('stock', $detail->qty);
-            }
+    public function payFine(Borrowing $borrowing): RedirectResponse
+    {
+        $this->loans->payFine($borrowing);
 
-            $borrowing->update([
-                'status' => 'returned',
-                'returned_at' => now(),
-            ]);
-        });
-
-        return back()->with('success', 'Buku berhasil dikembalikan dan stok telah diperbarui.');
+        return back()->with('success', 'Pembayaran denda dicatat.');
     }
 }
