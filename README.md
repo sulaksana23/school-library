@@ -8,19 +8,25 @@ A school library app for browsing books, requesting loans and tracking returns. 
 
 ## Features
 
-- **Visitors** browse the catalogue, search, filter by category and open book details.
-- **Members** request loans, renew them once, follow their loan history and review books they have returned.
-- **Admins** manage books, covers and categories, approve accounts, hand books over and take them back, and record fine payments.
-- **Dashboard and reports** chart loans over time, by category and by book, and list overdue loans and fines. Reports can be printed or downloaded as CSV.
-- **Service desk**: staff find a member, scan a book code to lend it, and take books back in one place.
-- **Waiting list**: members queue for a book that is out and hear by email and on their home page when it is back.
-- **Real covers**: `php artisan library:covers` downloads missing cover images from Open Library.
-- **Saved books**, a light and dark theme, and **password reset** by email.
-- Every page works on a phone.
-- **CSV import and export** for the book list. An import adds every row or none.
-- **Email reminders** go out the day before a loan is due, and 1, 3 and 7 days after it is late.
+**For visitors and members**
 
-![Catalogue front page with books on a shelf](docs/images/catalogue.png)
+- Search the catalogue, filter by category and open book details.
+- Request loans, renew them once and follow the loan history.
+- Join a waiting list for a book that is out. The next in line gets an email and a notice on their home page. The copy is not held for them, and after two days the next member is told.
+- Save books for later, and review books they have returned.
+- Reset a forgotten password by email.
+
+**For library staff**
+
+- **Service desk**: find a member, scan or type a book code to lend it, and take books back on one page.
+- Approve accounts and loan requests, and record fine payments.
+- Manage books, covers and categories. CSV import adds every row or none.
+- Charts of loans over time, by category and by book, plus overdue loans and unpaid fines. Reports can be printed or downloaded as CSV.
+- Email reminders go out the day before a loan is due, and 1, 3 and 7 days after it is late.
+
+The layout is compact, works on phones, and has a light and a dark theme.
+
+![Catalogue with search, categories and book covers](docs/images/catalogue.png)
 
 ![Service desk with a member's loans](docs/images/service-desk.png)
 
@@ -64,7 +70,26 @@ Open `http://localhost:8091` and sign in with a sample account. The password is 
 | Active member | `user@perpus.test` |
 | Member awaiting approval | `pending@perpus.test` |
 
-These accounts are for local use only. Don't seed them on a public server.
+Seeding also adds 20 books and a year of sample loans, so the charts have data. All of it is for local use only. Don't run `db:seed` on a public server.
+
+## Book covers
+
+Books without a cover image get a drawn one, with its own pattern and the colours of its category. To download real covers from Open Library:
+
+```bash
+docker exec perpus-app php artisan library:covers
+```
+
+It fills in only missing covers, and only when the title and author match. Check the results, because it can pick an edition in another language. Covers belong to their publishers, so the images stay in `storage` and are not part of this repository. You can also upload a cover on a book's edit page.
+
+## Updating
+
+After pulling a new version:
+
+```bash
+docker exec perpus-app php artisan migrate --force
+docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
+```
 
 ## How a loan works
 
@@ -100,7 +125,7 @@ Set these in `.env`:
 | `LIBRARY_FINE_PER_DAY` | `1000` | Fine in rupiah per book per day, `0` for none |
 | `LIBRARY_TIMEZONE` | `Asia/Jakarta` | Time zone for due dates |
 
-Reminders need working `MAIL_*` settings. The `scheduler` container sends them at 07:00. Without Docker, run `php artisan schedule:run` every minute from cron.
+Reminders, waiting list emails and password resets need working `MAIL_*` settings. The `scheduler` container sends reminders and moves the waiting list on at 07:00. Without Docker, run `php artisan schedule:run` every minute from cron.
 
 ## Useful commands
 
@@ -110,7 +135,7 @@ docker logs -f perpus-app
 docker exec perpus-app php artisan optimize:clear
 ```
 
-Illustrated steps, Vercel setup and troubleshooting are in the [Indonesian guide](README.id.md).
+Vercel setup and troubleshooting are in the [Indonesian guide](README.id.md).
 
 ## License
 

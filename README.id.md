@@ -1,240 +1,110 @@
+# School Library
+
 [English](README.md) | Bahasa Indonesia
 
-# Perpus App (Laravel)
+![Laravel 12](https://img.shields.io/badge/Laravel-12-ff2d20?logo=laravel&logoColor=white) ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4?logo=php&logoColor=white) ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white) ![Lisensi: MIT](https://img.shields.io/badge/Lisensi-MIT-16a34a)
 
-Aplikasi perpustakaan berbasis Laravel dengan pemisahan area **Guest**, **User**, dan **Admin**.
-Project ini sudah mendukung alur:
+Aplikasi perpustakaan sekolah untuk mencari buku, mengajukan pinjaman, dan mencatat pengembalian. Setiap akun baru disetujui petugas dulu sebelum bisa meminjam.
 
-- register user -> status akun `pending`
-- approval akun oleh admin
-- user login setelah akun aktif
-- pengajuan peminjaman buku
-- admin proses `approve / reject / borrowed / returned`
-- stok buku otomatis berkurang/bertambah
+![Katalog dengan pencarian, kategori, dan sampul buku](docs/images/catalogue.png)
 
----
+## Fitur
 
-## Daftar Isi
+**Untuk pengunjung dan anggota**
 
-1. [Fitur Utama](#fitur-utama)
-2. [Teknologi](#teknologi)
-3. [Struktur Folder](#struktur-folder)
-4. [Quick Start (Docker)](#quick-start-docker)
-5. [Akun Demo Seeder](#akun-demo-seeder)
-6. [Tutorial Bergambar](#tutorial-bergambar)
-7. [Alur Bisnis](#alur-bisnis)
-8. [Perintah Penting](#perintah-penting)
-9. [Troubleshooting](#troubleshooting)
-10. [Catatan Pengembangan](#catatan-pengembangan)
-
----
-
-## Fitur Utama
-
-### Guest
-- Landing page sederhana, modern, responsive.
-- Lihat daftar buku + filter kategori + pencarian.
-- Lihat detail buku.
-
-### User
-- Antre buku yang sedang habis, lalu dikabari lewat email dan di beranda saat tersedia.
-- Ambil sampul asli dari Open Library dengan `php artisan library:covers`.
-- Simpan buku untuk dibaca nanti.
-- Mode terang dan gelap.
+- Cari buku, saring per kategori, dan lihat detailnya.
+- Ajukan pinjaman, perpanjang satu kali, dan lihat riwayatnya.
+- Antre buku yang sedang habis. Urutan pertama dikabari lewat email dan di berandanya. Bukunya tidak disimpankan, dan setelah dua hari giliran pindah ke anggota berikutnya.
+- Simpan buku untuk dibaca nanti, dan beri ulasan setelah mengembalikan buku.
 - Atur ulang kata sandi lewat email.
-- Register akun (status default `pending`).
-- Login hanya jika akun sudah `active`.
-- Ajukan peminjaman buku.
-- Kode transaksi otomatis (format: `TRX-YYYYMMDD-0001`).
-- Masa pinjam 7 hari, dihitung sejak buku diserahkan.
-- Perpanjang pinjaman satu kali, selama belum terlambat.
-- Riwayat peminjaman + detail transaksi sendiri.
-- Peringatan jatuh tempo dan denda di dashboard.
-- Beri nilai dan ulasan untuk buku yang sudah dikembalikan.
 
-### Admin
-- Dashboard statistik.
-- Kelola buku (CRUD + upload cover).
-- Kelola kategori (CRUD).
-- ACC akun user (`approve`, `reject`, `deactivate`, re-activate).
-- Proses pengajuan peminjaman:
-  - approve
-  - reject
-  - set dipinjam
-  - set dikembalikan (denda dihitung otomatis)
-  - catat pembayaran denda
-- Meja layanan: cari anggota, pindai kode buku untuk meminjamkan, dan terima buku kembali di satu halaman.
-- Grafik peminjaman di dashboard: per bulan dan per kategori.
-- Laporan per periode: grafik, buku terpopuler, buku terlambat, denda, cetak, dan unduh CSV.
-- Impor dan ekspor buku lewat CSV.
-- Hapus ulasan yang tidak pantas.
+**Untuk petugas**
 
-![Halaman depan dengan rak buku](docs/images/catalogue.png)
+- **Meja layanan**: cari anggota, pindai atau ketik kode buku untuk meminjamkan, dan terima buku kembali di satu halaman.
+- Setujui akun dan pengajuan pinjaman, serta catat pembayaran denda.
+- Kelola buku, sampul, dan kategori. Impor CSV menyimpan semua baris atau tidak sama sekali.
+- Grafik peminjaman per waktu, kategori, dan buku, ditambah daftar buku terlambat dan denda. Laporan bisa dicetak atau diunduh sebagai CSV.
+- Email pengingat sehari sebelum jatuh tempo, lalu saat terlambat 1, 3, dan 7 hari.
+
+Tampilannya ringkas, nyaman di HP, dan punya mode terang dan gelap.
 
 ![Meja layanan](docs/images/service-desk.png)
 
-![Dashboard admin dengan grafik](docs/images/admin-dashboard.png)
+![Beranda admin dengan grafik peminjaman](docs/images/admin-dashboard.png)
 
 ![Laporan perpustakaan](docs/images/reports.png)
 
-| Dashboard anggota | Ulasan buku |
+| Beranda anggota | Ulasan buku |
 | --- | --- |
-| ![Dashboard anggota dengan peringatan jatuh tempo](docs/images/member-dashboard.png) | ![Formulir dan daftar ulasan](docs/images/reviews.png) |
+| ![Beranda anggota dengan tanggal kembali](docs/images/member-dashboard.png) | ![Formulir dan daftar ulasan](docs/images/reviews.png) |
 
-### Validasi Bisnis
-- User nonaktif tidak bisa login.
-- User tidak bisa pinjam judul yang sama jika masih aktif (`pending/approved/borrowed`).
-- Buku stok 0 tidak bisa dipinjam.
-- Saat `returned`, stok buku bertambah otomatis.
-- Satu anggota maksimal 5 buku (diajukan atau dipinjam).
+## Aturan peminjaman
+
+- Akun yang belum aktif tidak bisa masuk.
+- Satu anggota maksimal 5 buku, termasuk yang masih diajukan.
+- Judul yang sama tidak bisa dipinjam dua kali sekaligus.
+- Buku yang stoknya habis tidak bisa dipinjam.
+- Stok berkurang saat buku diserahkan dan bertambah saat dikembalikan.
 - Terlambat kena denda Rp 1.000 per buku per hari.
 - Anggota yang terlambat atau belum melunasi denda tidak bisa meminjam atau memperpanjang.
-- Hanya admin yang bisa menandai buku sudah kembali.
 - Buku dan anggota yang punya riwayat peminjaman tidak bisa dihapus.
 
-### Pengaturan
+## Cara memasang
 
-Ubah di `.env`:
-
-| Pengaturan | Bawaan | Arti |
-| --- | --- | --- |
-| `LIBRARY_LOAN_DAYS` | `7` | Lama pinjam (hari) |
-| `LIBRARY_MAX_BOOKS` | `5` | Batas buku per anggota |
-| `LIBRARY_RENEWAL_DAYS` | `7` | Tambahan hari saat diperpanjang |
-| `LIBRARY_MAX_RENEWALS` | `1` | Batas perpanjangan per pinjaman |
-| `LIBRARY_FINE_PER_DAY` | `1000` | Denda per buku per hari, `0` berarti tanpa denda |
-| `LIBRARY_TIMEZONE` | `Asia/Jakarta` | Zona waktu jatuh tempo |
-
-Email pengingat dikirim pukul 07.00 oleh container `scheduler`: sehari sebelum jatuh tempo, lalu saat terlambat 1, 3, dan 7 hari. Isi pengaturan `MAIL_*` supaya email terkirim.
-
----
-
-## Teknologi
-
-- Laravel 12
-- PHP 8.2+
-- MySQL 8
-- Redis 7
-- Blade + Tailwind CSS 4
-- Docker + Docker Compose
-
----
-
-## Struktur Folder
+Yang dibutuhkan hanya Docker dengan Docker Compose.
 
 ```bash
-perpus-app/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── Admin/
-│   │   │   └── User/
-│   │   └── Middleware/
-│   ├── Models/
-│   └── Services/
-├── database/
-│   ├── migrations/
-│   └── seeders/
-├── resources/views/
-│   ├── layouts/
-│   ├── components/
-│   ├── auth/
-│   ├── landing/
-│   ├── user/
-│   └── admin/
-├── routes/web.php
-├── docker-compose.yml
-└── README.md
-```
-
----
-
-## Quick Start (Docker)
-
-### 1) Jalankan container
-
-```bash
-cd ~/perpus-app
+git clone https://github.com/sulaksana23/school-library.git
+cd school-library
 cp .env.example .env
 docker compose build
 docker compose run --rm app composer install
 docker compose run --rm app php artisan key:generate
 docker compose up -d
-
-# Siapkan tampilan (ulangi setiap kali tampilan berubah)
 docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
-```
-
-### 2) Jalankan migration + seeder
-
-```bash
 docker exec perpus-app php artisan migrate --force
 docker exec perpus-app php artisan db:seed --force
 docker exec perpus-app php artisan storage:link
 ```
 
-### 3) Buka aplikasi
+Buka `http://localhost:8091`, lalu masuk dengan akun contoh. Kata sandi ketiganya `password123`.
 
-- `http://localhost:8091`
+| Peran | Email |
+| --- | --- |
+| Admin | `admin@perpus.test` |
+| Anggota aktif | `user@perpus.test` |
+| Anggota menunggu persetujuan | `pending@perpus.test` |
 
----
+`db:seed` juga mengisi 20 buku dan riwayat pinjaman setahun supaya grafiknya ada isinya. Semua itu hanya untuk mencoba. Jangan jalankan `db:seed` di server yang dipakai sungguhan.
 
-## Akun Demo Seeder
+## Sampul buku
 
-Setelah `db:seed`, akun default:
+Buku tanpa gambar mendapat sampul bermotif, dengan warna sesuai kategorinya. Untuk mengambil sampul asli dari Open Library:
 
-- Admin: `admin@perpus.test` / `password123`
-- User aktif: `user@perpus.test` / `password123`
-- User pending: `pending@perpus.test` / `password123`
+```bash
+docker exec perpus-app php artisan library:covers
+```
 
-> Jika sebelumnya database Anda sudah berisi data lama, akun login bisa berbeda.
-> Cek dengan query SQL atau jalankan `migrate:fresh --seed` jika ingin benar-benar ulang dari nol.
+Perintah ini hanya mengisi sampul yang belum ada, dan hanya bila judul dan pengarangnya cocok. Periksa hasilnya, karena kadang yang didapat edisi bahasa lain. Hak cipta sampul milik penerbitnya, jadi gambarnya tersimpan di `storage` dan tidak ikut ke repositori. Sampul juga bisa diunggah sendiri di halaman ubah buku.
 
----
+## Memperbarui
 
-## Tutorial Bergambar
+Setelah mengambil versi baru:
 
-### 1. Start project
+```bash
+docker exec perpus-app php artisan migrate --force
+docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
+```
 
-![Tutorial Start](docs/images/tutorial-01-start.svg)
+## Alur peminjaman
 
-### 2. Migrate + seed
+1. Anggota mendaftar, lalu petugas menyetujuinya di menu **Persetujuan akun**.
+2. Anggota mengajukan buku dan mendapat kode pinjaman, misalnya `TRX-20270101-0001`.
+3. Petugas menekan **Setujui**, lalu **Serahkan buku** saat anggota mengambilnya. Masa pinjam dihitung sejak saat itu.
+4. Saat buku kembali, petugas menekan **Terima kembali**. Kalau terlambat, dendanya dihitung otomatis.
+5. Setelah uang denda diterima, petugas menekan **Denda dibayar**.
 
-![Tutorial Migrate Seed](docs/images/tutorial-02-migrate-seed.svg)
-
-### 3. ACC akun user
-
-![Tutorial Approve User](docs/images/tutorial-03-approve-user.svg)
-
-### 4. Alur peminjaman
-
-![Tutorial Borrow Flow](docs/images/tutorial-04-borrow-flow.svg)
-
-### 5. Peta akses role
-
-![Tutorial Role Map](docs/images/tutorial-05-role-map.svg)
-
----
-
-## Alur Bisnis
-
-### Register -> Pending -> ACC Admin -> Login
-1. User register.
-2. Sistem simpan `status_akun = pending`.
-3. Admin buka menu `ACC Akun`.
-4. Admin klik `ACC`.
-5. User bisa login.
-
-### Pengajuan Peminjaman
-1. User memilih buku.
-2. Sistem generate kode transaksi otomatis.
-3. Pengajuan masuk status `pending`.
-4. Admin review dan approve/reject.
-
-### Dipinjam -> Dikembalikan
-1. Admin set transaksi ke `borrowed` (stok berkurang).
-2. Saat buku kembali, admin set ke `returned` (stok bertambah, denda dihitung bila terlambat).
-3. Bila ada denda, admin menekan `Denda dibayar` setelah menerima uangnya.
+Di **Meja layanan**, petugas bisa meminjamkan buku langsung tanpa langkah 2 dan 3.
 
 ```mermaid
 flowchart LR
@@ -249,108 +119,55 @@ flowchart LR
     H -->|Denda dibayar| G
 ```
 
----
+## Pengaturan
 
-## Perintah Penting
+Ubah di `.env`:
 
-```bash
-# Cek container
-docker compose ps
+| Pengaturan | Bawaan | Arti |
+| --- | --- | --- |
+| `LIBRARY_LOAN_DAYS` | `7` | Lama pinjam (hari) |
+| `LIBRARY_MAX_BOOKS` | `5` | Batas buku per anggota |
+| `LIBRARY_RENEWAL_DAYS` | `7` | Tambahan hari saat diperpanjang |
+| `LIBRARY_MAX_RENEWALS` | `1` | Batas perpanjangan per pinjaman |
+| `LIBRARY_FINE_PER_DAY` | `1000` | Denda per buku per hari, `0` berarti tanpa denda |
+| `LIBRARY_TIMEZONE` | `Asia/Jakarta` | Zona waktu jatuh tempo |
 
-# Cek log app
-docker logs -f perpus-app
+Email pengingat, antrean, dan atur ulang kata sandi baru terkirim setelah `MAIL_*` diisi. Container `scheduler` mengirim pengingat dan memajukan antrean setiap pukul 07.00. Tanpa Docker, jalankan `php artisan schedule:run` setiap menit lewat cron.
 
-# Cek route
-docker exec perpus-app php artisan route:list
-
-# Cek status migration
-docker exec perpus-app php artisan migrate:status
-
-# Clear cache
-docker exec perpus-app php artisan optimize:clear
-
-# Re-seed data
-docker exec perpus-app php artisan db:seed --force
-```
-
----
-
-## Deploy ke Vercel
-
-Project ini adalah Laravel full-stack, jadi Vercel perlu entrypoint PHP dan build asset Vite.
-Konfigurasi dasar untuk itu sudah disiapkan lewat:
-
-- `vercel.json`
-- `api/index.php`
-- script Composer `vercel`
-
-### Environment variable minimal di Vercel
-
-Isi variable berikut di dashboard Vercel:
-
-- `APP_KEY`
-- `APP_URL`
-- `DB_CONNECTION`
-- `DB_HOST`
-- `DB_PORT`
-- `DB_DATABASE`
-- `DB_USERNAME`
-- `DB_PASSWORD`
-
-Disarankan juga:
-
-- `LOG_CHANNEL=stderr`
-- `CACHE_STORE=array`
-- `SESSION_DRIVER=cookie`
-- `QUEUE_CONNECTION=sync`
-
-### Catatan penting
-
-- Migration database jangan dijalankan otomatis di build. Jalankan manual ke database production Anda.
-- Upload file lokal (`storage/app/public`) tidak cocok untuk Vercel karena filesystem function bersifat read-only/ephemeral saat runtime.
-- Jika ingin cover buku tetap persisten di production, pindahkan storage ke layanan object storage seperti S3 atau Vercel Blob.
-
----
-
-## Troubleshooting
-
-### 1) Error `Unknown column 'status_akun'`
-Migration belum dijalankan.
+## Perintah yang sering dipakai
 
 ```bash
-docker exec perpus-app php artisan migrate --force
+docker compose ps                                    # lihat container
+docker logs -f perpus-app                            # lihat log
+docker exec perpus-app php artisan test              # jalankan tes
+docker exec perpus-app php artisan migrate:status    # cek migrasi
+docker exec perpus-app php artisan optimize:clear    # bersihkan cache
 ```
 
-### 2) Login admin gagal
-- Pastikan akun ada di tabel `users`.
-- Jalankan ulang seeder:
+## Kalau ada masalah
 
-```bash
-docker exec perpus-app php artisan db:seed --force
-```
+| Masalah | Yang dilakukan |
+| --- | --- |
+| Muncul `Vite manifest not found` | Bangun tampilannya dengan perintah `npm ci && npm run build` di atas. |
+| Muncul `Unknown column` atau `Table doesn't exist` | Jalankan `docker exec perpus-app php artisan migrate --force`. |
+| Sampul tidak tampil | Jalankan `docker exec perpus-app php artisan storage:link`. |
+| Akun contoh tidak bisa masuk | Pastikan `db:seed` sudah dijalankan di komputer percobaan. |
+| Tampilan belum berubah | Bangun ulang tampilannya, lalu tekan `Ctrl + F5`. |
 
-### 3) Cover buku tidak tampil
-Pastikan symbolic link storage sudah dibuat:
+## Memasang di Vercel
 
-```bash
-docker exec perpus-app php artisan storage:link
-```
+Pengaturan dasarnya ada di `vercel.json` dan `api/index.php`, tetapi versi terbaru belum dicoba di Vercel.
 
-### 4) UI tidak update setelah edit
-Lakukan hard refresh browser: `Ctrl + F5`.
+- Wajib diisi: `APP_KEY`, `APP_URL`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
+- Disarankan: `LOG_CHANNEL=stderr`, `CACHE_STORE=array`, `SESSION_DRIVER=cookie`, `QUEUE_CONNECTION=sync`.
+- Jalankan migrasi sendiri ke database produksi. Jangan taruh di proses build.
+- Berkas unggahan tidak bertahan di Vercel, jadi sampul dan foto perlu penyimpanan seperti S3.
+- Pengingat dan antrean butuh jadwal harian yang menjalankan `library:remind`.
 
----
+## Teknologi
 
-## Catatan Pengembangan
-
-- Query landing sudah dioptimasi (select kolom seperlunya + cache kategori).
-- Untuk trafik lebih besar, pertimbangkan:
-  - Redis cache untuk list buku per halaman/filter
-  - eager loading selektif di semua listing
-  - index database untuk kolom pencarian (`title`, `code`, `author`, `category_id`)
-
----
+Laravel 12, PHP 8.2+, MySQL 8, Redis 7, Blade, Tailwind CSS 4, Docker Compose.
 
 ## Lisensi
 
-Mengikuti lisensi pada file [LICENSE](LICENSE).
+[MIT](LICENSE)
