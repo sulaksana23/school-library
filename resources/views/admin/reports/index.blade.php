@@ -1,24 +1,28 @@
 @extends('layouts.admin', ['title' => 'Laporan'])
 
 @section('content')
-<form method="GET" class="print:hidden flex flex-wrap items-end gap-2">
-    <div><label class="label" for="from">Dari</label><input id="from" type="date" name="from" value="{{ $from }}" class="field"></div>
-    <div><label class="label" for="to">Sampai</label><input id="to" type="date" name="to" value="{{ $to }}" class="field"></div>
-    <button class="btn btn-primary">Tampilkan</button>
-    <a href="{{ route('admin.reports.export', ['from' => $from, 'to' => $to]) }}" class="btn">Unduh CSV</a>
-    <button type="button" class="btn" onclick="window.print()">Cetak</button>
+<form method="GET" class="print:hidden grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
+    <div class="min-w-0"><label class="label" for="from">Dari</label><input id="from" type="date" name="from" value="{{ $from }}" class="field min-w-0"></div>
+    <div class="min-w-0"><label class="label" for="to">Sampai</label><input id="to" type="date" name="to" value="{{ $to }}" class="field min-w-0"></div>
+    <div class="col-span-2 grid grid-cols-3 gap-2 sm:flex">
+        <button class="btn btn-primary"><i class="bi bi-funnel" aria-hidden="true"></i>Tampilkan</button>
+        <a href="{{ route('admin.reports.export', ['from' => $from, 'to' => $to]) }}" class="btn"><i class="bi bi-download" aria-hidden="true"></i>CSV</a>
+        <button type="button" class="btn" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i>Cetak</button>
+    </div>
 </form>
-<dl class="panel mt-4 grid grid-cols-2 gap-px overflow-hidden bg-line lg:grid-cols-4">
+<dl class="panel mt-2.5 grid grid-cols-2 gap-px overflow-hidden bg-line lg:grid-cols-4">
     @foreach($stats as $label => $value)
-        <div class="bg-surface px-4 py-3"><dt class="text-sm text-muted">{{ $label }}</dt><dd class="font-display text-xl font-bold">{{ $value }}</dd></div>
+        <div class="bg-surface px-3 py-1.5"><dt class="text-xs text-muted sm:text-sm">{{ $label }}</dt><dd class="font-display text-lg font-bold">{{ $value }}</dd></div>
     @endforeach
 </dl>
-<div class="mt-3 grid gap-3 lg:grid-cols-2">
-    <x-column-chart :points="$trend" title="Buku dipinjam" class="lg:col-span-2" />
+<div class="mt-2.5 grid gap-2.5 md:grid-cols-2">
+    <x-column-chart :points="$trend" title="Buku dipinjam" height="h-24 sm:h-28" class="md:col-span-2" />
     <x-bar-chart :rows="$popular" title="Buku paling sering dipinjam" />
     <x-bar-chart :rows="$byCategory" title="Kategori yang dipinjam" />
 </div>
-<h2 class="mt-5 mb-2 text-lg">Terlambat dan belum kembali</h2>
+<div class="mt-2.5 grid items-start gap-2.5 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+<section class="min-w-0">
+<h2 class="mb-1.5 text-base">Terlambat dan belum kembali</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Anggota</th><th>Kontak</th><th>Buku</th><th>Batas kembali</th><th>Terlambat</th><th class="text-right">Denda</th></tr></thead>
@@ -36,7 +40,9 @@
         </tbody>
     </table>
 </div>
-<h2 class="mt-5 mb-2 text-lg">Denda yang belum dibayar</h2>
+</section>
+<section class="min-w-0">
+<h2 class="mb-1.5 text-base">Denda yang belum dibayar</h2>
 <div class="panel relative overflow-x-auto">
     <table class="data">
         <thead><tr><th>Kode</th><th>Anggota</th><th class="text-right">Denda</th></tr></thead>
@@ -48,5 +54,7 @@
         @endforelse
         </tbody>
     </table>
+</div>
+</section>
 </div>
 @endsection

@@ -5,7 +5,7 @@
     @csrf @method('PUT')
     <label class="label" for="name">Nama perpustakaan</label>
     <input id="name" name="name" value="{{ old('name', config('library.name')) }}" maxlength="60" class="field" required>
-    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+    <div class="mt-2.5 grid grid-cols-2 items-start gap-2.5">
         @foreach([
             ['loan_days', 'Lama pinjam (hari)', 1, 'Berlaku untuk buku yang diserahkan setelah ini.'],
             ['max_books', 'Batas buku per anggota', 1, 'Termasuk yang masih diajukan.'],

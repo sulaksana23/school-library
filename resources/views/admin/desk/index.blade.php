@@ -44,7 +44,16 @@
         <x-desk-loans :loans="$found" with-member />
     @endif
     @if($members->isEmpty() && $found->isEmpty())
-        <p class="mt-4 text-muted">Tidak ada anggota atau pinjaman yang cocok. Kode buku dan kode pinjaman harus ditulis lengkap.</p>
+        <div class="panel mt-3 max-w-xl px-4 py-6 text-center">
+            <i class="bi bi-search text-2xl text-muted" aria-hidden="true"></i>
+            <p class="mt-2 font-semibold break-words">Tidak ada anggota atau pinjaman yang cocok dengan “{{ $search }}”</p>
+            <p class="mt-1 text-sm text-muted">Hanya anggota aktif yang muncul di sini. Kode buku dan kode pinjaman harus ditulis lengkap.</p>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+                <a href="{{ route('admin.users.create') }}" class="btn btn-primary"><i class="bi bi-person-plus" aria-hidden="true"></i>Tambah anggota</a>
+                <a href="{{ route('admin.users.index', ['q' => $search]) }}" class="btn"><i class="bi bi-people" aria-hidden="true"></i>Cari di semua pengguna</a>
+                <a href="{{ route('admin.desk.index') }}" class="btn">Bersihkan</a>
+            </div>
+        </div>
     @endif
 @else
     <dl class="mt-5 grid max-w-2xl gap-x-8 gap-y-4 sm:grid-cols-2">
