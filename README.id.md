@@ -30,7 +30,9 @@ Aplikasi perpustakaan sekolah untuk mencari buku, mengajukan pinjaman, dan menca
 - Grafik peminjaman per waktu, kategori, dan buku, ditambah daftar buku terlambat dan denda. Laporan bisa dicetak atau diunduh sebagai CSV.
 - Email pengingat sehari sebelum jatuh tempo, lalu saat terlambat 1, 3, dan 7 hari.
 
-Tampilannya ringkas, nyaman di HP, dan punya mode terang dan gelap.
+Tampilannya ringkas, nyaman di HP, dan punya mode terang dan gelap. Menunya memakai ikon, kolom kata sandi punya tombol untuk menampilkannya, dan halaman muncul dengan animasi halus. Animasi mati kalau perangkat meminta gerak dikurangi.
+
+![Halaman masuk dengan tombol tampilkan kata sandi](docs/images/login.png)
 
 ![Meja layanan](docs/images/service-desk.png)
 

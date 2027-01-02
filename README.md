@@ -28,7 +28,9 @@ A school library app for browsing books, requesting loans and tracking returns. 
 - Charts of loans over time, by category and by book, plus overdue loans and unpaid fines. Reports can be printed or downloaded as CSV.
 - Email reminders go out the day before a loan is due, and 1, 3 and 7 days after it is late.
 
-The layout is compact, works on phones, and has a light and a dark theme.
+The layout is compact, works on phones, and has a light and a dark theme. The menus have icons, password fields have a show button, and pages fade in gently. Animations turn off when the device asks for reduced motion.
+
+![Sign in page with a show password button](docs/images/login.png)
 
 ![Catalogue with search, categories and book covers](docs/images/catalogue.png)
 

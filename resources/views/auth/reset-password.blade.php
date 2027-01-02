@@ -1,15 +1,15 @@
 @extends('layouts.guest', ['title' => 'Kata sandi baru'])
 
 @section('content')
-<div class="mx-auto max-w-md py-4">
-    <h1 class="text-3xl">Buat kata sandi baru</h1>
-    <form method="POST" action="{{ route('password.update') }}" class="panel mt-5 space-y-4 p-5">
+<x-auth-shell heading="Buat kata sandi baru">
+    <form method="POST" action="{{ route('password.update') }}" class="mt-5 space-y-3.5">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
-        <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email', $email) }}" autocomplete="username" class="field" required></div>
-        <div><label class="label" for="password">Kata sandi baru</label><input id="password" type="password" name="password" autocomplete="new-password" class="field" required></div>
-        <div><label class="label" for="password_confirmation">Ulangi kata sandi baru</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="field" required></div>
-        <button class="btn btn-primary w-full">Simpan kata sandi</button>
+        <x-auth-field name="email" label="Email" icon="bi-envelope" type="email" :value="old('email', $email)" autocomplete="username"  required />
+        <x-auth-field name="password" label="Kata sandi baru" icon="bi-lock" type="password" autocomplete="new-password" required />
+        <x-auth-field name="password_confirmation" label="Ulangi kata sandi baru" icon="bi-shield-lock" type="password" autocomplete="new-password" required />
+
+        <button class="btn btn-primary min-h-11 w-full"><i class="bi bi-check-lg" aria-hidden="true"></i>Simpan kata sandi</button>
     </form>
-</div>
+</x-auth-shell>
 @endsection

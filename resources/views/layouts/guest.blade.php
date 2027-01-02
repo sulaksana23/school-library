@@ -15,18 +15,23 @@
         <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1.5 sm:px-6">
             <x-logo :href="$member ? route('user.dashboard') : route('home')" />
             <nav aria-label="Utama" class="ml-6 hidden flex-1 gap-1 md:flex">
-                @foreach($links as [$route, $label, , $active])
-                    <a href="{{ route($route) }}" @if(request()->routeIs($active)) aria-current="page" @endif class="tab">{{ $label }}</a>
+                @foreach($links as [$route, $label, $icon, $active])
+                    <a href="{{ route($route) }}" @if(request()->routeIs($active)) aria-current="page" @endif class="tab inline-flex items-center gap-1.5"><i class="bi {{ $icon }}" aria-hidden="true"></i>{{ $label }}</a>
                 @endforeach
             </nav>
             <div class="ml-auto flex shrink-0 items-center gap-1.5">
+                @unless($member)
+                    @foreach($links as [$route, $label, $icon, $active])
+                        <a href="{{ route($route) }}" aria-label="{{ $label }}" @if(request()->routeIs($active)) aria-current="page" @endif class="tab md:hidden"><i class="bi {{ $icon }}" aria-hidden="true"></i></a>
+                    @endforeach
+                @endunless
                 <x-theme-toggle />
                 @guest
-                    <a href="{{ route('login') }}" class="btn">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary max-sm:hidden">Daftar</a>
+                    <a href="{{ route('login') }}" class="btn"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Masuk</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary max-sm:hidden"><i class="bi bi-person-plus" aria-hidden="true"></i>Daftar</a>
                 @else
-                    @unless($member)<a href="{{ route('dashboard') }}" class="btn btn-primary">Panel admin</a>@endunless
-                    <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn">Keluar</button></form>
+                    @unless($member)<a href="{{ route('dashboard') }}" class="btn btn-primary"><i class="bi bi-speedometer2" aria-hidden="true"></i>Panel admin</a>@endunless
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar</button></form>
                 @endguest
             </div>
         </div>

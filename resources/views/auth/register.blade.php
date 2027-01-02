@@ -1,17 +1,16 @@
 @extends('layouts.guest', ['title' => 'Daftar'])
 
 @section('content')
-<div class="mx-auto max-w-md py-4">
-    <h1 class="text-3xl">Daftar anggota</h1>
-    <p class="mt-2 text-muted">Petugas perpustakaan akan memeriksa akun Anda sebelum bisa dipakai.</p>
-    <form method="POST" action="{{ route('register.store') }}" class="panel mt-4 space-y-4 p-5">
+<x-auth-shell heading="Daftar anggota" intro="Petugas perpustakaan akan memeriksa akun Anda sebelum bisa dipakai.">
+    <form method="POST" action="{{ route('register.store') }}" class="mt-5 space-y-3.5">
         @csrf
-        <div><label class="label" for="name">Nama lengkap</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="name" class="field" required></div>
-        <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" class="field" required></div>
-        <div><label class="label" for="password">Kata sandi</label><input id="password" type="password" name="password" autocomplete="new-password" class="field" required></div>
-        <div><label class="label" for="password_confirmation">Ulangi kata sandi</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="field" required></div>
-        <button class="btn btn-primary w-full">Daftar</button>
+        <x-auth-field name="name" label="Nama lengkap" icon="bi-person" type="text" :value="old('name')" autocomplete="name" autofocus required />
+        <x-auth-field name="email" label="Email" icon="bi-envelope" type="email" :value="old('email')" autocomplete="username"  required />
+        <x-auth-field name="password" label="Kata sandi" icon="bi-lock" type="password" autocomplete="new-password" required />
+        <x-auth-field name="password_confirmation" label="Ulangi kata sandi" icon="bi-shield-lock" type="password" autocomplete="new-password" required />
+
+        <button class="btn btn-primary min-h-11 w-full"><i class="bi bi-person-plus" aria-hidden="true"></i>Daftar</button>
     </form>
-    <p class="mt-4">Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a></p>
-</div>
+    <p class="mt-4 text-center text-sm">Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a></p>
+</x-auth-shell>
 @endsection
